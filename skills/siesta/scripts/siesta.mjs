@@ -8,6 +8,7 @@ import { assess, horizons } from './evaluate.mjs';
 import { answers, page, snapshot } from './checkpoint.mjs';
 import { payload, slack } from './slack.mjs';
 import { workspace } from './workspace.mjs';
+import { begin, finish, resume } from './resume.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
@@ -22,8 +23,16 @@ export function run(root, [command, arg, ...extra]) {
     external = view.external;
     extra.splice(0,2);
   }
-  const change = fn => transact(root, fn);
+  const change = fn => transact(root, fn, command);
   demand(!extra.length, 'Unexpected arguments');
+  if (command === 'begin') return change((p,state)=>begin(p,state,json(arg)));
+  if (command === 'finish') return change((p,state)=>finish(state,json(arg)));
+  if (command === 'resume') {
+    demand(!arg || arg === '--apply','Expected resume [--apply]');
+    if (arg) return change((p,state)=>resume(p,state,external,true));
+    const p = project(root);
+    return resume(p,loadState(p.dir),external);
+  }
   if (command === 'record') return change((p, state) => record(p, state, json(arg)));
   if (command === 'reconcile-cost') return change((p, state) => reconcileCost(p, state, json(arg)));
   if (command === 'claim') return change((p, state) => claim(p, state, arg, external));
@@ -37,6 +46,8 @@ export function run(root, [command, arg, ...extra]) {
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
   if (command === 'release') return change((p, state) => {
     const e = p.byId.get(arg);
+    demand(!state.operations.some(x=>x.epic===arg && (x.status==='pending' || (x.kind==='launch' && x.status==='done'))),
+      'Resolve the outstanding assignment before releasing');
     demand(e && !e.active && !e.branch && !e.worktree && !e.delivery.length && state.claims.some(c => c.id === arg),
       'Only an unstarted reservation may be released');
     state.claims = state.claims.filter(c => c.id !== arg);

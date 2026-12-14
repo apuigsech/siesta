@@ -24,8 +24,7 @@ operation that could not complete. An empty queue is a successful query.
 
 The coordination record is local to one clone and shared by linked worktrees in
 `<git common dir>/siesta/state.json`. Run one coordinator per clone. A concurrent write
-fails with EEXIST. Retry after the writer finishes. After a crash, inspect `writer.lock` and
-confirm the recorded process is gone before manually removing that lock. Never discard a
+fails with EEXIST. Retry after the writer finishes. After a crash, follow [recovery](recovery.md) and run `resume --apply`. Never discard a
 pending launch based on elapsed time. Refresh the snapshot after any change.
 
 ## Capacity

@@ -10,6 +10,13 @@ argument-hint: "[roadmap id]"
 
 **Outcome:** the roadmap is `completed`, with the human's yes, or the checkpoint holds what only the human can unblock and nothing else can move. Until then, the session keeps working.
 
+## Recover the coordinator
+
+On startup or after interruption, fetch refs, read `resume` and follow the
+[recovery procedure](../siesta/references/recovery.md). Run `resume --apply` in the coordinator
+checkout. Resolve uncertain operations against the host before resuming the recorded stage.
+Use `begin` and `finish` for external operations on claimed epics. A receipt never gives permission.
+
 ## The log
 
 The project manager's memory is its log: two files in `paths.notes`. What is read at every turn stays short, and what is only looked up is kept apart.

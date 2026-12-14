@@ -1,5 +1,11 @@
 # Releases
 
+## 0.12.0
+
+- Recover coordination state from a local journal. Track external attempts and resume
+  interrupted work without silently relaunching pending operations. See [recovery](skills/siesta/references/recovery.md).
+- Refresh the installed sync script. Keep the Git common directory with its journal.
+
 ## 0.11.1
 
 - Pin the integration branch in repository configuration. Require approved criteria and

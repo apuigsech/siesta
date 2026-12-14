@@ -21,6 +21,9 @@ Use [Siesta Core](skills/siesta/references/core.md) to validate a project, reser
 reconcile interrupted sessions and check merge evidence. Run `node /path/to/siesta/skills/siesta/scripts/siesta.mjs next`
 from the configured checkout. [Release notes](CHANGELOG.md) cover upgrades.
 
+After interruption run `siesta resume` and follow [the recovery guide](skills/siesta/references/recovery.md)
+to restore local reservations, review stages and unresolved external attempts.
+
 ### Checkpoints and multiple repositories
 
 Use `siesta checkpoint web` for an offline decision form or `siesta checkpoint slack` to preview
