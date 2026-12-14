@@ -1,3 +1,4 @@
+import { limits as budgetLimits } from './metrics.mjs';
 import { demand, git, validate } from './project.mjs';
 
 const done = e => ['completed', 'cancelled'].includes(e?.status);
@@ -17,7 +18,8 @@ export function schedule(p, state, external = () => false) {
   const eligible = new Set(p.status.roadmaps.flatMap(r => r.ready.map(e => e.id)));
   const priority = e => e.kind === 'spike' && p.epics.some(w => w.dependsOn.includes(e.id)) ? 0 : 1;
   for (const e of p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort((a,b) => priority(a)-priority(b))) {
-    const reasons = [];
+    const budget = budgetLimits(p, state, e);
+    const reasons = budget.stop ? [...budget.reasons] : [];
     if (e.profile && !e.profileError && validate(p, { scope: e.id }).length) reasons.push('profile validation');
     if (!eligible.has(e.id)) reasons.push('phase, profile, dependency or blocker');
     if (e.external.some(dep => !external(dep))) reasons.push('external dependency');

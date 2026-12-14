@@ -51,7 +51,7 @@ The two conditions on its review do not apply; every other does, and the merge i
 
 ## Merge
 
-For an epic or spike, assemble fresh evidence as in the [Core reference](../siesta/references/core.md)
+For any epic with `scenarios`, have `siesta-evaluate` test the candidate before integration. For an epic or spike, assemble fresh evidence as in the [Core reference](../siesta/references/core.md)
 and require `verify-merge` to pass. Verify the origin of every approval yourself. Rebuild the
 evidence after any head or base change.
 

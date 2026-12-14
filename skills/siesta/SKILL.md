@@ -21,6 +21,7 @@ Siesta lets agents take a project from a defined roadmap to merged work over lon
 | Worker | `worker` | Delivers one epic in its own branch and worktree, up to a pull request |
 | Spike worker | `spike` | Delivers a spike: a verdict that becomes a decision |
 | Reviewer | `reviewer` | Reviews a plan or a pull request from one perspective |
+| Acceptance evaluator | `evaluator` | Exercises a preview against independent scenarios |
 | Re-checker | `rechecker` | Checks, read-only, that the fixes of a review round hold |
 
 When you start a session or a subagent for a role, give it the harness, model and effort the configuration assigns to that role. `current` means the same as the session doing the starting. If the harness cannot honor a setting, say so and use the closest one it has.
@@ -39,7 +40,7 @@ The work of one epic or spike reads the effective configuration with that item's
 
 Follow the [Core reference](references/core.md) for executable operations. Resolve the CLI from
 this skill's scripts directory. The coordinator runs it from the main checkout after fetching.
-Never run a candidate branch's own copy to authorize that branch.
+Follow the [measurement reference](references/measurement.md) for spend limits, usage and acceptance. Never run a candidate branch's own copy to authorize that branch.
 
 ## What every Siesta session holds to
 
@@ -79,6 +80,7 @@ At each of these moments, load every configured add-on's skill and do what it sa
 | `siesta-run-roadmap` | The project manager is to run, continue or resume a roadmap, or a worker's message or the human's answer reaches it |
 | `siesta-launch-worker` | An epic or a spike is to start, or its worker's session ended before its work did |
 | `siesta-work-epic` | A brief names this session as an epic's or a spike's worker, or its pull request gets a review round |
+| `siesta-evaluate` | A candidate build needs independent product acceptance |
 | `siesta-merge` | A reviewed pull request is to be merged, or a merge broke what it deploys |
 | `siesta-retro` | A roadmap is being closed, or the human asks to look back on how the work went and what to change |
 | `siesta-sync-github` | The configuration has `addons.sync-github` and a moment comes, or the plan is to be synced with GitHub |

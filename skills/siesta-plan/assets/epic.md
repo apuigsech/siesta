@@ -13,6 +13,8 @@ depends_on: []
 waits_for: []
 touches: []
 profile: null
+detail: full
+scenarios: []
 feature: null
 ---
 

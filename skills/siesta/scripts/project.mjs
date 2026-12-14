@@ -1,12 +1,13 @@
 // The reader owns configuration layering and Git discovery. Never authorize from display text.
+import { budgetErrors } from './metrics.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, openSync, closeSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { readProject } from '../../siesta-status/scripts/read-status.mjs';
 
-export const demand = (condition, message) => { if (!condition) throw new Error(message); };
-export const strings = x => Array.isArray(x) && x.every(v => typeof v === 'string' && v.trim());
+import { demand, strings } from './checks.mjs';
+export { demand, strings };
 export const positive = n => Number.isSafeInteger(n) && n > 0;
 export const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], {
   encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000, maxBuffer: 32 << 20,
@@ -24,6 +25,7 @@ export function validate(p, { scope } = {}) {
   const { config: c, repository, status, epics, byId } = p;
   const errors = status.warnings.filter(w => /^(Unknown configuration|Ambiguous worker|Incomplete phase|Closed phase|Ignored profile key|Legacy blocked|Epic has no)/.test(w));
   const check = (ok, label) => { if (!ok) errors.push(label); };
+  errors.push(...budgetErrors(c));
   const tracked = git(status.root, 'show', status.source.commit + ':.siesta/config.yaml');
   check(tracked === readFileSync(join(status.root, '.siesta/config.yaml'), 'utf8').trimEnd(),
     'Repository configuration differs from integration. Run the coordinator from a clean, current checkout.');
@@ -63,6 +65,8 @@ export function validate(p, { scope } = {}) {
       check(!e.blocked && e.criteria?.total && e.criteria.done === e.criteria.total, 'Incomplete delivery ' + e.id);
       continue;
     }
+    check(strings(e.scenarios) && new Set(e.scenarios).size === e.scenarios.length, 'Invalid scenarios for ' + e.id);
+    check(e.detail === 'full' || (e.detail === 'sketch' && e.status === 'proposed'), 'Refine before accepting ' + e.id);
     check(!slugs.has(e.slug), 'Duplicate live slug ' + e.slug);
     slugs.add(e.slug);
     if (!scope || scope === e.id) check(!e.profileError, e.id + ': ' + e.profileError);

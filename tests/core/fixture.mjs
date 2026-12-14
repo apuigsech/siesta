@@ -32,13 +32,13 @@ export function fixture(t, options = '') {
   return { base, root, put, save, git, epic, cli };
 }
 
-export function delivery(t, config = '') {
+export function delivery(t, config = '', spec = '') {
   const f = fixture(t, config);
-  f.epic('cart');
+  f.epic('cart','planned',spec);
   const base = f.save();
   f.git('switch','-qc','feat/cart');
   const pr = 'https://github.com/acme/shop/pull/42';
-  f.epic('cart','completed','delivery: { urls: [' + pr + '] }',true);
+  f.epic('cart','completed',spec + '\n' + 'delivery: { urls: [' + pr + '] }',true);
   const head = f.save();
   f.git('switch','-q','main');
   const proof = { pr, base, head, reviewed:head, validated:head, epic:'cart', independent:true, actions:[],

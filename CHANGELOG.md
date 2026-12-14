@@ -1,5 +1,13 @@
 # Releases
 
+## 0.10.0
+
+- Set optional spend, review-share and duration limits. Record measured usage, human time,
+  defects, rework and marginal reviewer contributions.
+- Refine upcoming sketches before acceptance. Require independent product evidence for named
+  scenarios and optionally a reviewer from a different model family.
+- Read [measurement and validation](skills/siesta/references/measurement.md) and refresh the sync script.
+
 ## 0.9.0
 
 - Add a dependency-free CLI for validation, scheduling, reservations, identifier allocation,

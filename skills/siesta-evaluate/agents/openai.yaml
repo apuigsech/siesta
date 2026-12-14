@@ -1,0 +1,6 @@
+interface:
+  display_name: "Siesta: evaluate"
+  short_description: "Verify independent acceptance scenarios"
+  default_prompt: "Use $siesta-evaluate to assess this build against its acceptance scenarios."
+policy:
+  allow_implicit_invocation: true

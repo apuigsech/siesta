@@ -410,6 +410,7 @@ export function readProject({ root = process.cwd(), home = homedir(), env = proc
       id: meta.id, title: meta.title || meta.id, roadmap: meta.roadmap, phase: meta.phase, path, profile, profileError: loaded?.error ?? null,
       status: meta.status, statusOnBranch: branchText == null ? null : branchMeta.status,
       blocked: Object.hasOwn(branchMeta, 'blocked') ? branchMeta.blocked : meta.blocked ?? null,
+      detail: meta.detail ?? 'full', scenarios: meta.scenarios ?? [],
       kind: meta.kind ?? 'epic', slug, touches: meta.touches ?? [], external: meta.external ?? [],
       dependsOn: list(meta.depends_on), waitsFor: list(meta.waits_for), active,
       criteria: countChecks(section(branchText ?? text, /^## Acceptance criteria\s*$/i)), tasks: countChecks(plan),
@@ -445,7 +446,7 @@ export function readProject({ root = process.cwd(), home = homedir(), env = proc
     roadmap.completed = own.filter(epic => epic.status === 'completed').length;
     roadmap.active = own.filter(epic => epic.active);
     roadmap.delivered = baseline && previousCommit ? own.filter(epic => epic.status === 'completed' && parse(show(previousCommit, epic.path), epic.path).status !== 'completed').map(({ id, title, delivery }) => ({ id, title, delivery })) : null;
-    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && !epic.profileError && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
+    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && epic.detail === 'full' && !epic.profileError && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
     for (const phase of roadmap.phases) {
       const members = own.filter(epic => epic.phase === phase.slug);
       phase.total = members.length;

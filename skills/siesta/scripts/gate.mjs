@@ -1,9 +1,11 @@
+import { evaluationErrors } from './evaluate.mjs';
+import { limits } from './metrics.mjs';
 import { demand, git, strings, validate } from './project.mjs';
 import { frontmatter } from '../../siesta-sync-github/scripts/sync-github.mjs';
 import { countChecks } from '../../siesta-status/scripts/read-status.mjs';
 
 // This verifies a caller's fresh host snapshot. The host still enforces the actual merge.
-export function verify(p, input) {
+export function verify(p, input, state) {
   const { status, config } = p;
   const { head, base, pr, actions, checks, approvals = [], grants = [] } = input;
   const errors = validate(p, { scope: input.epic });
@@ -22,6 +24,10 @@ export function verify(p, input) {
   check(files.length > 0, 'Empty diff');
   const e = p.byId.get(input.epic);
   demand(e && !['completed','cancelled','proposed'].includes(e.status), 'An accepted epic or spike is required');
+  const budget = limits(p, state, e);
+  if (budget.stop) errors.push(...budget.reasons);
+  errors.push(...evaluationErrors(e, input));
+  check(e.detail === 'full', 'Refine the epic before delivery');
   check(e.dependsOn.every(id => p.byId.get(id)?.status === 'completed') && !e.waitsFor.length, 'Unresolved dependencies');
   check(status.roadmaps.find(r => r.id === e.roadmap)?.phases.some(x => x.slug === e.phase && x.status === 'accepted'), 'Phase not accepted');
   const text = git(status.root, 'show', head + ':' + e.path);
@@ -39,6 +45,11 @@ export function verify(p, input) {
   if ((meta.profile || 'default') !== (e.profile || 'default')) required.add('scope-change');
   if (files.some(f => /(^|\/)(auth|iam|permissions|secrets|security)([./-]|$)/i.test(f))) required.add('security');
   const effective = required.has('security') ? config : p.configs.get(e.id);
+  if (effective.review.pull_request.cross_model) {
+    check(input.independent && strings([input.authorFamily]) && strings(input.reviewerFamilies) &&
+      input.reviewerFamilies.some(family => family.trim().toLowerCase() !== input.authorFamily.trim().toLowerCase()),
+      'Review from another model family required');
+  }
   check(Array.isArray(checks) && checks.every(c => c.passed === true && c.head === head && c.base === base) &&
     effective.execution.before_pr.every(command => checks.some(c => c.command === command)), 'Missing or failed repository checks');
   const a = config.autonomy;

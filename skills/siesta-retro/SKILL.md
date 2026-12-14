@@ -31,6 +31,12 @@ Only what is written down:
 | Earlier retros' files, `paths.notes/retro-*.md` | What was proposed before, and what the human answered |
 | The effective configuration and Siesta's current skills | Whether a cause is already fixed |
 
+## Delivery outcomes
+
+Read `costs`. Report attention per delivery, decisions, avoidable escalations, defects, rework,
+autonomous minutes, spend and uncovered measurements. Compare reviewers by unique confirmed
+findings and severity. A missing measurement cannot justify lowering quality requirements.
+
 ## What the reviews cost
 
 The round files and the re-check files record what each reviewer and re-checker cost, and who found each finding, as `siesta-review` says. From them, count for each effort a reviewer or a re-checker ran at:

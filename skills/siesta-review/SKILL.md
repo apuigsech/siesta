@@ -55,6 +55,14 @@ A pull request's body does not reach the integration branch. The merge message d
 
 **A profile never weakens a security change's review.** A change of the `security` class is reviewed with `review.pull_request`, `roles.reviewer` and `roles.rechecker` read without the profile, as the configuration reference says. Its panel is the larger of two numbers: the one the configuration without the profile gives that class, and the profile's. The `security` perspective is among the panel's. With two reviewers or more, it has a reviewer that takes no other. The round file names the profile and says when this rule set aside some of it.
 
+## Family diversity
+
+With `review.pull_request.cross_model` enabled, use at least one reviewer from a different model
+family than the author. Resolve the real family names, including aliases. Record the author and
+review families in the round and merge evidence. When unavailable, stop for the human before
+merging. Never substitute a different effort on the same family. Record reviewer usage and
+deduplicated finding ids with `record` as in the measurement reference.
+
 ## Efforts
 
 `roles.reviewer` and `roles.rechecker` each have one effort, or one for each pass: `rounds` and `closing`. With one effort, everything runs at it and there is no closing pass. With both:

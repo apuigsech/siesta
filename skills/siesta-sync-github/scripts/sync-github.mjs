@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 
 // Siesta's version, the same as in its manifests, which a test compares. A repository's copy of
 // this script is out of date when its version is older.
-export const VERSION = '0.9.0';
+export const VERSION = '0.10.0';
 
 // The defaults this script needs: the same values as the siesta skill's assets/defaults.yaml,
 // which a test compares.
@@ -190,7 +190,7 @@ function scalar(text) {
   if (text === '' || text === 'null' || text === '~') return null;
   if (text === 'true') return true;
   if (text === 'false') return false;
-  if (/^-?\d+$/.test(text)) return Number(text);
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text);
   return text;
 }
 

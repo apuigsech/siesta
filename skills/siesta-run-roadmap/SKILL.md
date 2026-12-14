@@ -40,7 +40,7 @@ The second half lets the session stop while it waits for the human.
    - the checkpoint.
 
    Run `reconcile --apply` and investigate pending reservations, untracked work and stale heartbeats before dispatch. When the human has answered, take their answers with `siesta-checkpoint` first.
-2. **Move each active epic on.** Find its stage, as `siesta-plan` defines it, its next step and who takes it, and write the stage in the log:
+2. **Move each active epic on.** Run `budget <epic>` before dispatching any further work. Put exceeded limits in the checkpoint, pause that work on a stop verdict and continue independent work. Record measured usage and human time as in the measurement reference. Find its stage, as `siesta-plan` defines it, its next step and who takes it, and write the stage in the log:
    - a pull request is ready: review it with `siesta-review`, as the lead;
    - a review has closed: merge it with `siesta-merge`;
    - one of your own pull requests only records, as `siesta-merge` says: merge it with that skill, without a review round;
@@ -52,7 +52,7 @@ The second half lets the session stop while it waits for the human.
 5. **Close a phase.** When all its epics are completed, verify each of its completion criteria yourself, on the integration branch or in what it deploys.
    - When they hold, record them as checked, and the phase as `completed on YYYY-MM-DD: criteria verified on <branch or environment> at <commit>`, citing the actual verified commit and any external evidence, in a pull request that only records.
    - When one does not hold, find out why and plan the fix with `siesta-plan`. A new epic starts `proposed` and waits for the human.
-   - Then, if the next phase is accepted, go on with it. If it is proposed, its acceptance is a checkpoint question.
+   - Run `horizons` and refine upcoming work with `siesta-plan`. Then, if the next phase is accepted, go on with it. If it is proposed, its acceptance is a checkpoint question.
 6. **Close the roadmap.** When every phase is `completed`, and nothing in the checkpoint can add work to the roadmap:
    1. Write a status with `siesta-status`.
    2. Look back over the whole roadmap with `siesta-retro`.

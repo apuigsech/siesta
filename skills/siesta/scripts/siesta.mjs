@@ -3,6 +3,8 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { project, demand, validate, transact, loadState } from './project.mjs';
 import { schedule, claim, reconcile, allocate } from './scheduler.mjs';
+import { costs, record, limits } from './metrics.mjs';
+import { assess, horizons } from './evaluate.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
@@ -10,6 +12,7 @@ export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'ut
 export function run(root, [command, arg, ...extra]) {
   const change = fn => transact(root, fn);
   demand(!extra.length, 'Unexpected arguments');
+  if (command === 'record') return change((p, state) => record(p, state, json(arg)));
   if (command === 'claim') return change((p, state) => claim(p, state, arg));
   if (command === 'allocate') return change((p, state) => allocate(p, state, arg));
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
@@ -27,7 +30,15 @@ export function run(root, [command, arg, ...extra]) {
     case 'status': return p.status;
     case 'next': return schedule(p, state);
     case 'reconcile': return reconcile(p, state);
-    case 'verify-merge': return verify(p, json(arg));
+    case 'costs': return costs(p, state);
+    case 'evaluate': return assess(p, json(arg));
+    case 'horizons': return horizons(p);
+    case 'budget': {
+      demand(p.byId.has(arg), 'Unknown epic');
+      const result = limits(p, state, p.byId.get(arg));
+      return { ...result, ok: !result.stop };
+    }
+    case 'verify-merge': return verify(p, json(arg), state);
     default: throw new Error('Unknown command. See references/core.md');
   }
 }

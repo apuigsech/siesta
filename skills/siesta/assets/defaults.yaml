@@ -18,6 +18,7 @@ roles:                            # harness, model and effort per role; current:
   spike:     { harness: current, model: current, effort: current }
   reviewer:  { harness: current, model: current, effort: current, perspectives: {} }   # effort: one value, or one per pass: { rounds, closing }; perspectives: an effort pinned for one perspective, such as { security: max }
   rechecker: { harness: current, model: current, effort: current }   # effort: one value, or one per pass: { rounds, closing }
+  evaluator: { harness: current, model: current, effort: current }
 
 paths:
   product: docs/purpose.md
@@ -79,6 +80,7 @@ review:
     max_rounds: 5                 # past this, a checkpoint
     recheck: code                 # as in pull_request; in a plan, code is a change of scope, of acceptance criteria or of dependencies
   pull_request:
+    cross_model: false            # require a reviewer from a different model family
     reviewers: { default: 2, security: 3, docs-only: 1 } # a number, or one per class of change
     perspectives: [correctness, security, performance, operability, tests]
     blocking: [critical, high]    # severities that block a merge
@@ -102,3 +104,9 @@ sessions:
   command: null                   # with launcher: command; placeholders {harness} {model} {effort} {dir} {title} {prompt}
 
 addons: {}                        # each key names an add-on, whose skill is siesta-<key>; its keys are its own
+
+budget:                            # null disables a limit, monetary values are USD
+  roadmap: { max_cost_usd: null }
+  epic: { max_cost_usd: null, max_duration_hours: null }
+  review: { max_cost_ratio: null }
+  on_exceeded: checkpoint          # checkpoint or warn

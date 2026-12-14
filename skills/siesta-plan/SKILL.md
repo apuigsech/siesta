@@ -73,6 +73,15 @@ Read the product, the architecture, the features and their designs, the decision
 - Everything the epic waits for from the human, by the kinds in `autonomy.waits_for_human`, goes in its spec, so the project manager knows before starting it.
 - **A profile** goes in an item's spec when the repository has profiles and the item should not run with the repository's configuration. Show it beside the item in the roadmap's table, and check that its file exists.
 
+## Progressive planning
+
+Run `horizons` on the existing record. Specify the current phase in full. Sketch next-phase epics
+with `detail: sketch` while still proposed. Leave later outcomes and hypotheses at phase level.
+When a phase closes, revisit earlier assumptions and refine the next phase using delivery evidence.
+Re-run the panel and obtain acceptance before starting refined work. Resolve every sketch in the
+phase before acceptance. For held-out acceptance, agree on stable scenario ids before implementation
+and keep the independent fixtures with the evaluator. Changes after acceptance require scope approval.
+
 ## 3. Ask
 
 When the human is in the conversation, ask what the plan needs with `siesta-interview`. When they are not, put the questions in the checkpoint with `siesta-checkpoint`, record each new open question, and leave the epics that depend on them `proposed`. Never answer a question for them.

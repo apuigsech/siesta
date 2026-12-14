@@ -10,7 +10,7 @@ times a day to see what shipped and to make the decisions only you can make.
 
 Siesta is a set of skills any coding agent can load: Claude Code, Codex, Pi, OpenCode and others.
 
-**Status.** Fifteen skills, with offline tests for the status reader, the GitHub mirror and plugin metadata.
+**Status.** Sixteen skills, with offline tests for the status reader, the GitHub mirror and plugin metadata.
 [One earlier Claude Code roadmap](https://github.com/apuigsech/siesta/issues/2) covered 42 epics in
 about 17 days. Its reported costs predate the current review profiles. The offline suite simulates
 the GitHub API and does not establish end-to-end delivery on a live host.
@@ -120,6 +120,7 @@ See [the adapter guide](adapters/claude/README.md) for local loading and data co
 | `siesta-run-roadmap` | The project manager's loop, from starting epics to closing phases and the roadmap | "Run the roadmap" |
 | `siesta-launch-worker` | Starts an epic's worker in a session of its own, with its worktree, branch and brief | (the project manager uses it) |
 | `siesta-work-epic` | The worker's part: plan, tests first, the code, a check that the tests catch faults, the pull request, the review rounds | (the worker uses it) |
+| `siesta-evaluate` | Exercises a preview against held-out product scenarios | "Verify the delivered workflow" |
 | `siesta-merge` | Merges at exactly the reviewed head, never past what waits for you, then cleans up after the epic | (the project manager uses it) |
 | **Decide** | | |
 | `siesta-checkpoint` | Collects what waits for you while you are away, and takes your answers when you are back | "What do you need from me?" |
@@ -330,6 +331,12 @@ autonomy confirmed through setup before those values are written explicitly.
 | `checkpoints`, `status` | Where the checkpoint is published, whether it opens with a status, when you meet |
 | `sessions` | How workers' sessions open |
 | `addons` | Connections to other services, such as `sync-github` |
+
+### Measured delegation
+
+[Configure budgets and acceptance](skills/siesta/references/measurement.md) to track human minutes,
+cost per delivery, reviewer overlap and defects. Set cross-model review per profile. Keep future
+epics as sketches and reserve independent acceptance scenarios before implementation.
 
 ### What a review costs
 
