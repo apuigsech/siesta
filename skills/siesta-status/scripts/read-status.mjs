@@ -247,6 +247,10 @@ function loadConfig(root, repo, home, env, warnings) {
       warnings.push(`Ignored autonomy outside repository configuration: ${path}`);
       delete layer.autonomy;
     }
+    if (!repository && object(layer.git) && 'integration_branch' in layer.git) {
+      warnings.push('Ignored git.integration_branch outside repository configuration: ' + path);
+      delete layer.git.integration_branch;
+    }
     if (!repository && object(layer.git?.merge) && 'by' in layer.git.merge) {
       warnings.push('Ignored git.merge.by outside repository configuration: ' + path);
       delete layer.git.merge.by;
@@ -406,6 +410,9 @@ export function readProject({ root = process.cwd(), home = homedir(), env = proc
     configs.set(meta.id, loaded?.config ?? config);
     const delivery = [...new Set([...list(branchMeta.delivery?.urls), ...(branchMeta.delivery?.url ? [branchMeta.delivery.url] : []),
       ...list(meta.delivery?.urls), ...(meta.delivery?.url ? [meta.delivery.url] : []), ...(worker?.pullRequest ? [worker.pullRequest] : [])])].filter(url => /^https?:\/\//.test(url));
+    let stage = !active ? null : normaliseStage(worker?.stage) ??
+      stageFromReviews(notes, worker?.pullRequest || delivery.findLast(url => /\/pull\/\d+/.test(url)), { closingPass });
+    if (loaded?.error && stage?.key === 'ready') stage = { key:'paused', round:null, detail:loaded.error, from:'profile' };
     return {
       id: meta.id, title: meta.title || meta.id, roadmap: meta.roadmap, phase: meta.phase, path, profile, profileError: loaded?.error ?? null,
       status: meta.status, statusOnBranch: branchText == null ? null : branchMeta.status,
@@ -415,7 +422,7 @@ export function readProject({ root = process.cwd(), home = homedir(), env = proc
       dependsOn: list(meta.depends_on), waitsFor: list(meta.waits_for), active,
       criteria: countChecks(section(branchText ?? text, /^## Acceptance criteria\s*$/i)), tasks: countChecks(plan),
       branch, readFrom, worktree, session: worker?.session || null, stageRecorded: worker?.stage || null, since: worker?.since || null,
-      delivery, stage: !active ? null : normaliseStage(worker?.stage) ?? stageFromReviews(notes, worker?.pullRequest || delivery.findLast(url => /\/pull\/\d+/.test(url)), { closingPass }),
+      delivery, stage,
     };
   });
   epics.sort((a,b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));

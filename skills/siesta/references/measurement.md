@@ -24,7 +24,7 @@ boundaries. They cannot interrupt an in-flight call or measure unreported provid
 
 Record one JSON object per command with `record <file>` or `record -`. Generate an id once
 per event. Retry with exactly the same payload. A different payload under that id fails.
-Record an unknown cost as null. Under a spend cap that requires reconciliation. Supply zero
+Record an unknown cost as null. Under a spend cap that requires reconciliation. Use `reconcile-cost <file>` with `{"id":"call-id","usd":1.25,"source":"receipt-id"}` to resolve a null cost from provider evidence. A measured value cannot be overwritten. Supply zero
 only for a known free event. Use one stable reviewer key per role, perspective and model.
 Use the same PR-scoped finding id for each reviewer who independently found the same confirmed issue.
 

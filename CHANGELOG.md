@@ -1,5 +1,12 @@
 # Releases
 
+## 0.11.1
+
+- Pin the integration branch in repository configuration. Require approved criteria and
+  dependencies to survive delivery. Show an invalid profile even when the log claims readiness.
+- Add optional worker heartbeats, recover missing usage from provider evidence and preserve
+  checkpoint number history. Refresh the installed sync script as for earlier releases.
+
 ## 0.11.0
 
 - Export an offline mobile checkpoint, validate answers and optionally exchange a Slack thread

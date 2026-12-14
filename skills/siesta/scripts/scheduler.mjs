@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { limits as budgetLimits } from './metrics.mjs';
 import { demand, git, validate } from './project.mjs';
 
@@ -14,6 +16,8 @@ export function schedule(p, state, external = () => false) {
   const used = { open: active.length, running: 0, review: 0, blocked: 0 };
   for (const e of active) used[category(e)]++;
   const errors = validate(p, { scope: '*' });
+  const missing = state.claims.filter(c => !p.byId.has(c.id));
+  for (const c of missing) errors.push('Unresolved reservation: ' + c.id);
   const candidates = [], held = [], selected = [];
   const eligible = new Set(p.status.roadmaps.flatMap(r => r.ready.map(e => e.id)));
   const priority = e => e.kind === 'spike' && p.epics.some(w => w.dependsOn.includes(e.id)) ? 0 : 1;
@@ -22,13 +26,13 @@ export function schedule(p, state, external = () => false) {
     const reasons = budget.stop ? [...budget.reasons] : [];
     if (e.profile && !e.profileError && validate(p, { scope: e.id }).length) reasons.push('profile validation');
     if (!eligible.has(e.id)) reasons.push('phase, profile, dependency or blocker');
-    if (e.external.some(dep => !external(dep))) reasons.push('external dependency');
+    if (!Array.isArray(e.external) || e.external.some(dep => !external(dep))) reasons.push('external dependency');
     if (errors.length) reasons.push('validation');
     for (const k of Object.keys(used)) {
       const proposed = ['open','running'].includes(k) ? selected.length : 0;
       if (limits[k] != null && used[k] + proposed >= limits[k]) reasons.push(k + ' limit');
     }
-    if (x.parallel_when === 'disjoint-files') {
+    if (!errors.length && x.parallel_when === 'disjoint-files') {
       for (const other of [...active, ...selected]) {
         if (e.touches.some(a => other.touches.some(b => overlap(a,b)))) reasons.push('overlap with ' + other.id);
       }
@@ -50,7 +54,10 @@ export function claim(p, state, id, external) {
 export function reconcile(p, state, apply = false) {
   const closed = state.claims.filter(c => done(p.byId.get(c.id))).map(c => c.id);
   const pending = state.claims.filter(c => !closed.includes(c.id) && !p.byId.get(c.id)?.active).map(c => c.id);
-  const stale = p.epics.filter(e => e.active && e.activity?.state === 'gone').map(e => e.id);
+  const stale = p.epics.filter(e => {
+    const beat = state.claims.find(c => c.id === e.id)?.heartbeat;
+    return !done(e) && (beat ? Date.now() - Date.parse(beat) > 120000 : e.active && e.activity?.state === 'gone');
+  }).map(e => e.id);
   const untracked = p.epics.filter(e => e.active && !state.claims.some(c => c.id === e.id)).map(e => e.id);
   if (apply) state.claims = state.claims.filter(c => !closed.includes(c.id));
   return { closed, pending, stale, untracked, applied: apply };
@@ -65,6 +72,10 @@ export function allocate(p, state, kind) {
   let n = state.counters[kind] ?? 0;
   const scan = text => { for (const m of text.matchAll(pattern)) n = Math.max(n, Number(m[1])); };
   for (const item of [...checkpoint.questions, ...checkpoint.hypotheses]) scan(item.id);
+  if (['Q','H'].includes(kind)) {
+    try { scan(readFileSync(join(p.notes,'checkpoint-log.md'),'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
   for (const ref of new Set(refs)) {
     try { scan(git(root, 'grep', '-h', '-E', kind + '-[0-9]+', ref, '--', '*.md')); }
     catch (e) { if (e.status !== 1) throw e; }

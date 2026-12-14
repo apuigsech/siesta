@@ -11,7 +11,7 @@ operation that could not complete. An empty queue is a successful query.
    cycles and completed criteria. The coordinator's repository config must match integration.
    Check sparse permissions with setup. An unreadable profile holds its own epic.
 2. Run `siesta reconcile`. Inspect untracked active work, pending launches and stale activity.
-   A stale heartbeat is evidence for investigation only. `reconcile --apply` releases claims only
+   For harnesses without native activity reports, a live worker or its launcher can call `siesta heartbeat ID` once per minute while assigned. After two minutes without renewal, `reconcile` flags the reservation as stale. A stale heartbeat is evidence for investigation only. `reconcile --apply` releases claims only
    for completed or cancelled work on integration. A dead worker resumes its original assignment.
 3. `siesta next` computes a batch in roadmap order, prioritizing prerequisite spikes. Inspect
    `held` and `errors`. Verify prose prerequisites and live sessions before `siesta claim ID`.

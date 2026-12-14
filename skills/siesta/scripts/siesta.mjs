@@ -3,7 +3,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { project, demand, validate, transact, loadState } from './project.mjs';
 import { schedule, claim, reconcile, allocate } from './scheduler.mjs';
-import { costs, record, limits } from './metrics.mjs';
+import { costs, record, limits, reconcileCost } from './metrics.mjs';
 import { assess, horizons } from './evaluate.mjs';
 import { answers, page, snapshot } from './checkpoint.mjs';
 import { payload, slack } from './slack.mjs';
@@ -25,7 +25,14 @@ export function run(root, [command, arg, ...extra]) {
   const change = fn => transact(root, fn);
   demand(!extra.length, 'Unexpected arguments');
   if (command === 'record') return change((p, state) => record(p, state, json(arg)));
+  if (command === 'reconcile-cost') return change((p, state) => reconcileCost(p, state, json(arg)));
   if (command === 'claim') return change((p, state) => claim(p, state, arg, external));
+  if (command === 'heartbeat') return change((p, state) => {
+    const assignment = state.claims.find(c => c.id === arg);
+    demand(assignment && p.byId.has(arg), 'Unknown reservation');
+    assignment.heartbeat = new Date().toISOString();
+    return { id:arg, heartbeat:assignment.heartbeat };
+  });
   if (command === 'allocate') return change((p, state) => allocate(p, state, arg));
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
   if (command === 'release') return change((p, state) => {

@@ -46,8 +46,12 @@ export function validate(p, { scope } = {}) {
     check(positive(n) || (!plan && positive(n?.default) && Object.values(n).every(positive)), path + '.reviewers');
     check(positive(r?.max_rounds) && strings(r?.blocking) && strings(r?.perspectives) && r.perspectives.length, path);
     check([true,false,'code','off','all','blocking'].includes(r?.recheck), path + '.recheck');
+    if (!plan) check(typeof r?.cross_model === 'boolean', path + '.cross_model');
     if (!plan) check([true,false,'off','blocking','all'].includes(r?.mutation_check), path + '.mutation_check');
   }
+  check(strings(c.execution.before_pr) && typeof c.execution.mutation_check === 'boolean', 'Invalid execution checks');
+  check(['command','human','harness'].includes(c.sessions?.launcher) &&
+    (c.sessions.launcher !== 'command' || strings([c.sessions.command])), 'Invalid session launcher');
   review(c.review?.plan, 'review.plan', true);
   review(c.review?.pull_request, 'review.pull_request');
   const slugs = new Set();

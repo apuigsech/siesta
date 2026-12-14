@@ -16,6 +16,8 @@ user-invocable: false
 2. Check the epic identity, worktree and branch against the brief and report. A new assignment has its spec `active`. On resumption, inspect the separate `blocked` field and do only work independent of it; migrate legacy `status: blocked` with evidence as `siesta-plan` says. Find the epic's stage, as `siesta-plan` defines it, from the project manager's log and the review files; `completed` on this branch may mean its final pull request is still at `fixing round <n>`. Resume that stage, without resetting its status. If the final pull request is already merged, report that and stop. If the identity or stage cannot be reconciled, stop and tell the project manager.
 3. Prepare the worktree as the repository's instructions say, such as installing its dependencies.
 
+When the launcher uses Core heartbeats, renew the assigned epic through `heartbeat <id>` every minute while live. Never send a heartbeat on behalf of another worker.
+
 ## Plan
 
 Write `plan.md` beside the spec, or check the one there against the repository and rewrite it: the steps, and how each acceptance criterion will be verified. With `status.progress` set to `tasks` or `mixed`, the steps are checkboxes, checked as each is done. The plan is yours. The spec's scope and acceptance criteria are the plan's: changing them is a scope change, which you propose to the project manager.

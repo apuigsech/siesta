@@ -2,7 +2,13 @@ import { evaluationErrors } from './evaluate.mjs';
 import { limits } from './metrics.mjs';
 import { demand, git, strings, validate } from './project.mjs';
 import { frontmatter } from '../../siesta-sync-github/scripts/sync-github.mjs';
-import { countChecks } from '../../siesta-status/scripts/read-status.mjs';
+import { countChecks, prose } from '../../siesta-status/scripts/read-status.mjs';
+
+// Authorised scope must already be on integration. A delivery can mark a criterion checked.
+function criteria(text) {
+  return prose(text).split(/^## Acceptance criteria\s*$/im)[1]?.split(/^## /m)[0]
+    ?.replace(/^(\s*[-+*] )\[[ xX]\]/gm,'$1[ ]').trim();
+}
 
 // This verifies a caller's fresh host snapshot. The host still enforces the actual merge.
 export function verify(p, input, state, external = () => false) {
@@ -32,7 +38,15 @@ export function verify(p, input, state, external = () => false) {
   check(e.dependsOn.every(id => p.byId.get(id)?.status === 'completed') && !e.waitsFor.length, 'Unresolved dependencies');
   check(status.roadmaps.find(r => r.id === e.roadmap)?.phases.some(x => x.slug === e.phase && x.status === 'accepted'), 'Phase not accepted');
   const text = git(status.root, 'show', head + ':' + e.path);
+  const accepted = git(status.root, 'show', status.source.commit + ':' + e.path);
+  const original = frontmatter(accepted);
   const meta = frontmatter(text);
+  check(criteria(accepted) === criteria(text), 'Acceptance criteria changed. Approve a plan revision first.');
+  for (const key of ['scenarios','external','depends_on','waits_for','touches']) {
+    check(JSON.stringify(meta[key] ?? []) === JSON.stringify(original[key] ?? []), key + ' changed. Approve a plan revision first.');
+  }
+  check((meta.detail ?? 'full') === 'full' && (meta.kind ?? 'epic') === e.kind, 'Work type changed');
+  check((meta.profile ?? 'default') === (e.profile ?? 'default'), 'Approve a profile change on integration first');
   check(meta.id === e.id && meta.roadmap === e.roadmap && meta.phase === e.phase, 'Epic identity changed');
   check(!e.blocked && !meta.blocked && ['active','completed'].includes(meta.status), 'Blocked or invalid lifecycle');
   check(Array.isArray(meta.delivery?.urls) && meta.delivery.urls.includes(pr), 'Missing delivery link');
@@ -40,6 +54,7 @@ export function verify(p, input, state, external = () => false) {
     const criteria = countChecks(text.split(/^## Acceptance criteria\s*$/im)[1]?.split(/^## /m)[0]);
     check(criteria?.total && criteria.total === criteria.done, 'Incomplete criteria');
   }
+  demand(Array.isArray(approvals) && strings(grants), 'Invalid approval evidence');
   const required = new Set(['merge', ...actions]);
   if (input.independent !== true) required.add('merge-without-panel');
   if (files.includes('.siesta/config.yaml') || files.some(f => f.startsWith('.siesta/profiles/'))) required.add('policy-change');

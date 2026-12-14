@@ -74,3 +74,14 @@ test('a sketch cannot start until it is refined and accepted', t => {
   assert.match(f.cli('validate').errors.join(),/Refine/);
   assert.throws(() => f.cli('claim','future'));
 });
+
+test('a missing cost can be resolved once and only with evidence', t => {
+  const f = fixture(t,'budget: { epic: { max_cost_usd: 10 } }\n');
+  f.epic('a'); f.save();
+  log(f,{id:'charge',role:'worker',epic:'a',usd:null});
+  assert.equal(f.cli('budget','a').stop,true);
+  const resolve = usd => f.cli('reconcile-cost', f.put('usage.json', JSON.stringify({id:'charge',usd,source:'receipt-1'})));
+  assert.equal(resolve(4).limits.stop,false);
+  assert.equal(resolve(4).duplicate,true);
+  assert.throws(()=>resolve(2),/cannot be replaced/);
+});

@@ -36,6 +36,17 @@ export function record(p, state, event) {
   return { id: event.id, limits: limits(p, state, p.byId.get(event.epic)) };
 }
 
+export function reconcileCost(p, state, evidence) {
+  const { id, usd, source } = evidence;
+  const event = state.events.find(row => row.id === id);
+  demand(event && nonnegative(usd) && strings([source]), 'Expected an event, measured cost and provider evidence');
+  if (event.usd === usd && event.costSource === source) return { id, duplicate:true };
+  demand(event.usd === null, 'A measured cost cannot be replaced');
+  event.usd = usd;
+  event.costSource = source;
+  return { id, limits:limits(p,state,p.byId.get(event.epic)) };
+}
+
 export function limits(p, state, epic, now = Date.now()) {
   const b = p.config.budget;
   const roadmap = state.events.filter(row => p.byId.get(row.epic)?.roadmap === epic.roadmap);

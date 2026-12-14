@@ -74,3 +74,35 @@ test('ambiguous YAML and ignored trailing blocks are rejected', t => {
   f.put('.siesta/config.yaml','version: 1\n  git: { integration_branch: main }');
   assert.throws(() => f.cli('validate'), /indentation/);
 });
+
+test('a delivery cannot change a criterion that the human accepted', t => {
+  const f = delivery(t);
+  f.git('switch','-q','feat/cart');
+  const spec = '.siesta/epics/cart/spec.md';
+  f.put(spec,f.git('show','HEAD:' + spec).replace('Works','Something else'));
+  const head = f.save();
+  f.git('switch','-q','main');
+  const result = f.gate({head,validated:head,reviewed:head,approvals:[{...f.proof.approvals[0],head}]});
+  assert.deepEqual(result.errors,['Acceptance criteria changed. Approve a plan revision first.']);
+});
+
+test('missing heartbeats are reported without giving the task to another worker', t => {
+  const f = fixture(t);
+  f.epic('checkout'); f.save();
+  assert.throws(() => f.cli('heartbeat','checkout'),/Unknown/);
+  f.cli('claim','checkout');
+  f.cli('heartbeat','checkout');
+  const now = Date.now();
+  t.mock.method(Date,'now',()=>now + 180000);
+  assert.deepEqual(f.cli('reconcile','--apply').stale,['checkout']);
+  assert.deepEqual(f.cli('next').candidates,[]);
+  f.put('../notes/checkpoint-log.md','Q-57 resolved');
+  assert.equal(f.cli('allocate','Q').id,'Q-58');
+});
+
+test('checkout cannot select a different integration branch', t => {
+  const f = fixture(t); f.save();
+  f.put('.siesta/config.local.yaml','git: { integration_branch: unknown }\n');
+  assert.equal(f.cli('status').source.ref,'main');
+  assert.match(f.cli('validate').warnings.join(), /Ignored git.integration_branch/);
+});
