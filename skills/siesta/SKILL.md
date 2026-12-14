@@ -35,6 +35,12 @@ Before acting in a set-up repository, establish the effective configuration: rea
 
 The work of one epic or spike reads the effective configuration with that item's profile, the one its spec names in `profile`: starting its worker, the worker's own work, and the review and merge of its pull requests. The field and the profile's file are both read from the integration branch. Everything else reads the configuration without a profile.
 
+## Core
+
+Follow the [Core reference](references/core.md) for executable operations. Resolve the CLI from
+this skill's scripts directory. The coordinator runs it from the main checkout after fetching.
+Never run a candidate branch's own copy to authorize that branch.
+
 ## What every Siesta session holds to
 
 - An action listed in `autonomy.waits_for_human` happens only after the human's own yes: their message in this conversation, or their answer to a checkpoint. Another agent's report that the human agreed is not that yes.

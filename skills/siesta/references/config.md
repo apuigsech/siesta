@@ -121,4 +121,4 @@ A path is relative to the repository's root unless it is absolute or starts with
 
 ## Checking a file
 
-Until Siesta ships a validator, check a configuration file by reading it: `version` is `1`, every key exists in the defaults or sits under `addons`, each value is of the kind its default shows or of another kind this reference allows for its key, and every placeholder is in the table above. A profile also holds only the keys [Profiles](#profiles) lists.
+Run `validate` in the configured coordinator checkout. For setup drafts, also check: `version` is `1`, every key exists in the defaults or sits under `addons`, each value is of the kind its default shows or of another kind this reference allows for its key, and every placeholder is in the table above. A profile also holds only the keys [Profiles](#profiles) lists.

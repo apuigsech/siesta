@@ -39,7 +39,7 @@ The second half lets the session stop while it waits for the human.
    - the workers' reports, and their pull requests and checks;
    - the checkpoint.
 
-   When the human has answered, take their answers with `siesta-checkpoint` first.
+   Run `reconcile --apply` and investigate pending reservations, untracked work and stale heartbeats before dispatch. When the human has answered, take their answers with `siesta-checkpoint` first.
 2. **Move each active epic on.** Find its stage, as `siesta-plan` defines it, its next step and who takes it, and write the stage in the log:
    - a pull request is ready: review it with `siesta-review`, as the lead;
    - a review has closed: merge it with `siesta-merge`;
@@ -47,7 +47,7 @@ The second half lets the session stop while it waits for the human.
    - a blocker is resolved: have its author clear `blocked` in the spec and report, then resume the stage it kept;
    - a worker waits for you: answer it;
    - a worker's session ended before its work did: reconcile its assignment and apply the no-progress rule below before resuming it with `siesta-launch-worker`.
-3. **Start new epics.** Reconcile the worker assignments as `siesta-launch-worker` says; specs on integration alone do not show all occupied slots. In the roadmap's order, start each planned epic and spike of an accepted phase that can start, with `siesta-launch-worker`, while slots are free. A spike whose verdict other epics wait for goes first.
+3. **Start new epics.** Reconcile the worker assignments as `siesta-launch-worker` says; specs on integration alone do not show all occupied slots. Run `next`. Among its candidates, start each planned epic and spike of an accepted phase that can start, with `siesta-launch-worker`, while slots are free. A spike whose verdict other epics wait for goes first.
 4. **Carry what waits for the human** to the checkpoint with `siesta-checkpoint`: the workers' questions, approvals and hypotheses, and your own.
 5. **Close a phase.** When all its epics are completed, verify each of its completion criteria yourself, on the integration branch or in what it deploys.
    - When they hold, record them as checked, and the phase as `completed on YYYY-MM-DD: criteria verified on <branch or environment> at <commit>`, citing the actual verified commit and any external evidence, in a pull request that only records.
@@ -64,7 +64,7 @@ The second half lets the session stop while it waits for the human.
 
 ## No progress
 
-Record a failed operation or ended session, its cause, the last concrete progress and its retry in the existing state and worker report. One retry without a relevant change or new evidence is enough. If the same failure recurs without progress, record `blocked: { since: YYYY-MM-DD, reason: ... }` in the spec through its author, retaining its lifecycle status, mark the assignment blocked in the log, put the cause and what would unblock it in the checkpoint, and continue independent epics. Keep the assignment counted toward the parallel limit until it is resolved; do not fill its slot by silently replacing it. Resume only when the cause changes or new evidence gives a different recovery step, not merely because another loop or session started. A normal session ending after progress does not count as the same failure.
+Record a failed operation or ended session, its cause, the last concrete progress and its retry in the existing state and worker report. One retry without a relevant change or new evidence is enough. If the same failure recurs without progress, record `blocked: { since: YYYY-MM-DD, reason: ... }` in the spec through its author, retaining its lifecycle status, mark the assignment blocked in the log, put the cause and what would unblock it in the checkpoint, and continue independent epics. Keep the assignment and its resources. It consumes open and blocked capacity. Independent builders may fill the running slots within the configured limits. Resume only when the cause changes or new evidence gives a different recovery step, not merely because another loop or session started. A normal session ending after progress does not count as the same failure.
 
 ## Effort
 
@@ -86,7 +86,7 @@ Write in the state which way this session uses.
 - **Build an epic.** A fix goes back to the epic's worker, even a small one.
 - **Decide for the human,** or take a worker's report that the human agreed as their yes.
 - **Set the roadmap `completed`** before the human says it is done.
-- **Run more epics than `execution.max_parallel_epics`,** or, with `parallel_when: disjoint-files`, two that touch the same part.
+- **Exceed Core capacity,** or, with `parallel_when: disjoint-files`, two that touch the same part.
 - **Close a session or a worktree** that is not one of its workers'.
 
 ## Messages

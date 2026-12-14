@@ -20,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 
 // Siesta's version, the same as in its manifests, which a test compares. A repository's copy of
 // this script is out of date when its version is older.
-export const VERSION = '0.8.1';
+export const VERSION = '0.9.0';
 
 // The defaults this script needs: the same values as the siesta skill's assets/defaults.yaml,
 // which a test compares.
@@ -51,7 +51,8 @@ export function parseYaml(text) {
     lines.push({ indent, text: content.trim() });
   }
   if (lines.length === 0) return {};
-  const [value] = parseBlock(lines, 0, lines[0].indent);
+  const [value, end] = parseBlock(lines, 0, lines[0].indent);
+  if (end !== lines.length) throw new Failure('unexpected indentation in YAML');
   return value;
 }
 
@@ -78,6 +79,7 @@ function parseMap(lines, i, indent) {
   const map = {};
   while (i < lines.length && lines[i].indent === indent && !lines[i].text.startsWith('- ')) {
     const { key, rest } = splitKey(lines[i].text);
+    if (key === '__proto__' || Object.hasOwn(map, key)) throw new Failure('invalid or duplicate key: ' + key);
     i++;
     if (rest !== '') map[key] = parseValue(rest);
     else if (i < lines.length && lines[i].indent > indent) [map[key], i] = parseBlock(lines, i, lines[i].indent);
@@ -146,6 +148,7 @@ function parseFlow(text, i) {
     if (open === '{') {
       const [k, after] = flowItem(text, i, ':');
       key = String(k);
+      if (key === '__proto__' || Object.hasOwn(result, key)) throw new Failure('invalid or duplicate key: ' + key);
       i = after + 1;
       skip();
     }

@@ -9,7 +9,7 @@ import { parseYaml } from '../../skills/siesta-sync-github/scripts/sync-github.m
 import { readFileSync } from 'node:fs';
 
 const roadmap = (id = 'base') => `---\nid: ${id}\ntitle: ${id}\nstatus: accepted\n---\n# ${id}\n## Phase — Foundation\n\n**Slug:** foundation\n\n**Status:** accepted\n\nCompletion criteria:\n- [ ] Works\n`;
-const spec = (id, status = 'planned', extra = '', road = 'base') => `---\nid: ${id}\ntitle: ${id}\nroadmap: ${road}\nphase: foundation\nstatus: ${status}\ndepends_on: []\nwaits_for: []\n${extra}\n---\n# ${id}\n## Acceptance criteria\n- [x] First\n- [ ] Second\n## Other\n- [x] Not a criterion\n`;
+const spec = (id, status = 'planned', extra = '', road = 'base') => `---\nid: ${id}\ntitle: ${id}\nroadmap: ${road}\nphase: foundation\nstatus: ${status}\n${extra}\n---\n# ${id}\n## Acceptance criteria\n- [x] First\n- [ ] Second\n## Other\n- [x] Not a criterion\n`;
 function fixture(t) {
   const base = mkdtempSync(join(tmpdir(), 'siesta-status-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));

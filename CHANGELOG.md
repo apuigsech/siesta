@@ -1,5 +1,12 @@
 # Releases
 
+## 0.9.0
+
+- Add a dependency-free CLI for validation, scheduling, reservations, identifier allocation,
+  reconciliation and delivery merge preflight. Existing concurrency limits remain in force by default.
+- Run the coordinator from the main checkout with the repository configuration on integration.
+  See [Core](skills/siesta/references/core.md). Refresh any installed copy of the sync script.
+
 ## 0.8.1
 
 - Exclude missing profiles from ready work. Require positive evidence to infer review closure.

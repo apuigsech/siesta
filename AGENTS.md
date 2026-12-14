@@ -5,7 +5,7 @@ Code, Codex, Pi, OpenCode and others. [README.md](README.md) says what the metho
 harness installs it.
 
 **Status.** Fifteen skills in `skills/`, scripts with tests for GitHub sync and read-only status,
-and the manifests for each harness. `adapters/claude/` provides the native status pane. No agents yet.
+and the manifests for each harness. `adapters/claude/` provides the native status pane. The agent-neutral coordinator CLI lives in `skills/siesta/scripts/`.
 
 ## Rules
 

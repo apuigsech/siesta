@@ -15,6 +15,12 @@ Siesta is a set of skills any coding agent can load: Claude Code, Codex, Pi, Ope
 about 17 days. Its reported costs predate the current review profiles. The offline suite simulates
 the GitHub API and does not establish end-to-end delivery on a live host.
 
+## Coordinator CLI
+
+Use [Siesta Core](skills/siesta/references/core.md) to validate a project, reserve work,
+reconcile interrupted sessions and check merge evidence. Run `node /path/to/siesta/skills/siesta/scripts/siesta.mjs next`
+from the configured checkout. [Release notes](CHANGELOG.md) cover upgrades.
+
 ## How it works
 
 Siesta works in three phases.
@@ -68,7 +74,7 @@ What the skills need:
   - the harness's own way, when it has one;
   - a command of yours, such as one that opens a terminal tab running the harness's CLI;
   - or you start each one from the exact command the project manager gives you.
-- **Node 20 or later,** for the GitHub sync add-on and the status panel's reader.
+- **Node 20 or later,** for Core, GitHub sync and status.
 
 You rarely call a skill by name. Say what you want, and the harness loads the skill whose
 description matches. To call one by name:

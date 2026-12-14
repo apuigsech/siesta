@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+import { readFileSync, realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { project, demand, validate, transact, loadState } from './project.mjs';
+import { schedule, claim, reconcile, allocate } from './scheduler.mjs';
+import { verify } from './gate.mjs';
+
+export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
+
+export function run(root, [command, arg, ...extra]) {
+  const change = fn => transact(root, fn);
+  demand(!extra.length, 'Unexpected arguments');
+  if (command === 'claim') return change((p, state) => claim(p, state, arg));
+  if (command === 'allocate') return change((p, state) => allocate(p, state, arg));
+  if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
+  if (command === 'release') return change((p, state) => {
+    const e = p.byId.get(arg);
+    demand(e && !e.active && !e.branch && !e.worktree && !e.delivery.length && state.claims.some(c => c.id === arg),
+      'Only an unstarted reservation may be released');
+    state.claims = state.claims.filter(c => c.id !== arg);
+    return { released: arg };
+  });
+  const p = project(root);
+  const state = loadState(p.dir);
+  switch (command) {
+    case 'validate': return { errors: validate(p), warnings: p.status.warnings };
+    case 'status': return p.status;
+    case 'next': return schedule(p, state);
+    case 'reconcile': return reconcile(p, state);
+    case 'verify-merge': return verify(p, json(arg));
+    default: throw new Error('Unknown command. See references/core.md');
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  try {
+    const result = run(process.cwd(), process.argv.slice(2));
+    console.log(JSON.stringify(result, null, 2));
+    if (result.errors?.length || result.ok === false) process.exitCode = 1;
+  } catch (e) { console.error(e.message); process.exitCode = 2; }
+}

@@ -51,6 +51,10 @@ The two conditions on its review do not apply; every other does, and the merge i
 
 ## Merge
 
+For an epic or spike, assemble fresh evidence as in the [Core reference](../siesta/references/core.md)
+and require `verify-merge` to pass. Verify the origin of every approval yourself. Rebuild the
+evidence after any head or base change.
+
 Serialize this project manager's merges. Immediately before requesting a merge, re-read both the pull request head and the integration commit; if either changed since validation, return to the checks above. Use the host's up-to-date-branch protection or merge queue when available to guard concurrent merges by others. Head pinning alone does not atomically pin the base. Merge with the host's own tool, by `git.merge.method`, pinned to the reviewed head, so that nothing else gets in. On GitHub:
 
 ```bash

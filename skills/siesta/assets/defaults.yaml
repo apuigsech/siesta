@@ -60,6 +60,10 @@ autonomy:                         # only the human decides this section
 
 execution:
   max_parallel_epics: 2
+  max_running_workers: null       # null inherits max_parallel_epics
+  max_in_review: null             # review plus re-check and ready to merge
+  max_blocked: null               # stop starting work at this backlog
+  max_open_epics: null            # null keeps the legacy limit including blocked work
   parallel_when: disjoint-files   # disjoint-files | always
   before_pr: []                   # commands each worker runs before opening its pull request
   mutation_check: true            # true | false; before its pull request, each worker breaks its own code on purpose to check that the tests catch it
