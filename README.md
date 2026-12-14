@@ -10,9 +10,22 @@ times a day to see what shipped and to make the decisions only you can make.
 
 Siesta is a set of skills any coding agent can load: Claude Code, Codex, Pi, OpenCode and others.
 
-**Status.** All fifteen skills are drafted. Each was tested with agents on scratch repositories,
-first without the skill and then with it, and the delivery skills were run together end to end on a
-simulated code host. They have not yet run a roadmap on GitHub.
+**Status.** Sixteen skills, with offline tests for the status reader, the GitHub mirror and plugin metadata.
+[One earlier Claude Code roadmap](https://github.com/apuigsech/siesta/issues/2) covered 42 epics in
+about 17 days. Its reported costs predate the current review profiles. The offline suite simulates
+the GitHub API and does not establish end-to-end delivery on a live host.
+
+## Coordinator CLI
+
+Use [Siesta Core](skills/siesta/references/core.md) to validate a project, reserve work,
+reconcile interrupted sessions and check merge evidence. Run `node /path/to/siesta/skills/siesta/scripts/siesta.mjs next`
+from the configured checkout. [Release notes](CHANGELOG.md) cover upgrades.
+
+### Checkpoints and multiple repositories
+
+Use `siesta checkpoint web` for an offline decision form or `siesta checkpoint slack` to preview
+an optional Slack thread. `siesta workspace <manifest>` shows work across local checkouts.
+[Coordination](skills/siesta/references/coordination.md) describes the commands and trust boundaries.
 
 ## How it works
 
@@ -67,7 +80,7 @@ What the skills need:
   - the harness's own way, when it has one;
   - a command of yours, such as one that opens a terminal tab running the harness's CLI;
   - or you start each one from the exact command the project manager gives you.
-- **Node 20 or later,** for the GitHub sync add-on and the status panel's reader.
+- **Node 20 or later,** for Core, GitHub sync and status.
 
 You rarely call a skill by name. Say what you want, and the harness loads the skill whose
 description matches. To call one by name:
@@ -113,6 +126,7 @@ See [the adapter guide](adapters/claude/README.md) for local loading and data co
 | `siesta-run-roadmap` | The project manager's loop, from starting epics to closing phases and the roadmap | "Run the roadmap" |
 | `siesta-launch-worker` | Starts an epic's worker in a session of its own, with its worktree, branch and brief | (the project manager uses it) |
 | `siesta-work-epic` | The worker's part: plan, tests first, the code, a check that the tests catch faults, the pull request, the review rounds | (the worker uses it) |
+| `siesta-evaluate` | Exercises a preview against held-out product scenarios | "Verify the delivered workflow" |
 | `siesta-merge` | Merges at exactly the reviewed head, never past what waits for you, then cleans up after the epic | (the project manager uses it) |
 | **Decide** | | |
 | `siesta-checkpoint` | Collects what waits for you while you are away, and takes your answers when you are back | "What do you need from me?" |
@@ -306,7 +320,7 @@ The configuration combines these files, from lowest to highest precedence:
    that names it. See [Profiles](#profiles).
 5. The checkout's file: `.siesta/config.local.yaml`, never committed.
 
-`autonomy` ignores machine, profile and checkout overrides. Setup stores all its approved values in the
+`git.merge.by` and `autonomy` ignore machine, profile and checkout overrides. Setup stores all approved autonomy values in the
 repository, so future defaults cannot change them. Older sparse configurations need their effective
 autonomy confirmed through setup before those values are written explicitly.
 
@@ -323,6 +337,12 @@ autonomy confirmed through setup before those values are written explicitly.
 | `checkpoints`, `status` | Where the checkpoint is published, whether it opens with a status, when you meet |
 | `sessions` | How workers' sessions open |
 | `addons` | Connections to other services, such as `sync-github` |
+
+### Measured delegation
+
+[Configure budgets and acceptance](skills/siesta/references/measurement.md) to track human minutes,
+cost per delivery, reviewer overlap and defects. Set cross-model review per profile. Keep future
+epics as sketches and reserve independent acceptance scenarios before implementation.
 
 ### What a review costs
 

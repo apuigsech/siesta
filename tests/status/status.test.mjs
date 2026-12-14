@@ -9,7 +9,7 @@ import { parseYaml } from '../../skills/siesta-sync-github/scripts/sync-github.m
 import { readFileSync } from 'node:fs';
 
 const roadmap = (id = 'base') => `---\nid: ${id}\ntitle: ${id}\nstatus: accepted\n---\n# ${id}\n## Phase — Foundation\n\n**Slug:** foundation\n\n**Status:** accepted\n\nCompletion criteria:\n- [ ] Works\n`;
-const spec = (id, status = 'planned', extra = '', road = 'base') => `---\nid: ${id}\ntitle: ${id}\nroadmap: ${road}\nphase: foundation\nstatus: ${status}\ndepends_on: []\nwaits_for: []\n${extra}\n---\n# ${id}\n## Acceptance criteria\n- [x] First\n- [ ] Second\n## Other\n- [x] Not a criterion\n`;
+const spec = (id, status = 'planned', extra = '', road = 'base') => `---\nid: ${id}\ntitle: ${id}\nroadmap: ${road}\nphase: foundation\nstatus: ${status}\n${extra}\n---\n# ${id}\n## Acceptance criteria\n- [x] First\n- [ ] Second\n## Other\n- [x] Not a criterion\n`;
 function fixture(t) {
   const base = mkdtempSync(join(tmpdir(), 'siesta-status-'));
   t.after(() => rmSync(base, { recursive: true, force: true }));
@@ -322,4 +322,35 @@ test('a profile is read from the integration branch, and a fault in one is repor
   assert.equal(epics.list.profile, null);
   assert.match(epics.list.profileError, /not a name/);
   assert.deepEqual([epics.list.stage.key, epics.list.stage.round], ['review', 2], 'an epic whose profile cannot be read never shows ready');
+});
+
+test('a missing profile prevents a planned epic from entering the ready queue', t => {
+  const f = fixture(t);
+  f.file('.siesta/epics/catalog/spec.md', spec('catalog', 'planned', 'profile: light'));
+  f.commit();
+  assert.deepEqual(f.read().roadmaps[0].ready, []);
+  assert.match(f.read().warnings.join('\n'), /no file .*light.yaml/);
+});
+
+test('an unfinished review never provides evidence of closure', t => {
+  const f = fixture(t);
+  const stage = () => stageFromReviews(f.notes, 'https://github.com/team/project/pull/42').key;
+  const put = (suffix, body) => f.put(join(f.notes, 'review-pr-42-r1' + suffix + '.md'), body);
+  put('', '- **Outcome:** changes requested.\n## Findings\n');
+  assert.notEqual(stage(), 'ready');
+  put('', '- **Outcome:** changes requested.\n## Findings\n### F-1 · high · Cart total\n');
+  put('-response', '## F-1 · Fixed\n');
+  for (const body of ['', '## F-1 · Holds', '## New findings\nNone.']) {
+    put('-recheck', body);
+    assert.equal(stage(), 'recheck');
+  }
+  put('-recheck', '## F-1 · Holds\n## New findings\nNone.');
+  assert.equal(stage(), 'ready');
+});
+
+test('local merge authority is ignored and reported', t => {
+  const f = fixture(t);
+  f.commit();
+  f.file('.siesta/config.local.yaml', 'git: { merge: { by: pm } }\n');
+  assert.match(f.read().warnings.join('\n'), /Ignored git.merge.by/);
 });

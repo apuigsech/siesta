@@ -12,7 +12,7 @@ user-invocable: false
 
 ## 1. Check it can start
 
-Before starting, reconcile the project manager's worker rows with the actual sessions, worktrees, branches and pull requests. Recover an existing assignment instead of launching it twice, including when a previous launch stopped before its log was written. Count assigned epics that have not had their final merge, including blocked workers and pull requests awaiting review, toward `execution.max_parallel_epics`; a spec completed on a worker's branch does not free a slot.
+Before starting, reconcile the project manager's worker rows with the actual sessions, worktrees, branches and pull requests. Recover an existing assignment instead of launching it twice, including when a previous launch stopped before its log was written. All assignments consume open capacity. Use Core for running, blocked and review limits. Only integration can free an assignment.
 
 A new epic or spike starts when all of these hold:
 
@@ -24,7 +24,7 @@ A new epic or spike starts when all of these hold:
 - the profile its spec names, if any, can be read on the integration branch, as the configuration reference says;
 - the reconciled assignments leave a free slot, and with `parallel_when: disjoint-files`, its `touches` share nothing with an assigned epic's.
 
-Always start from the integration branch. A reviewed dependency that has not merged is still a dependency to wait for.
+After the checks above, run `claim <id>` through Core before a new launch. Stop on refusal. Reconcile a prior reservation before resuming it. Always start from the integration branch. A reviewed dependency that has not merged is still a dependency to wait for.
 
 ## 2. The worktree and the branch
 

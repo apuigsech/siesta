@@ -1,0 +1,38 @@
+# Releases
+
+## 0.11.1
+
+- Pin the integration branch in repository configuration. Require approved criteria and
+  dependencies to survive delivery. Show an invalid profile even when the log claims readiness.
+- Add optional worker heartbeats, recover missing usage from provider evidence and preserve
+  checkpoint number history. Refresh the installed sync script as for earlier releases.
+
+## 0.11.0
+
+- Export an offline mobile checkpoint, validate answers and optionally exchange a Slack thread
+  with a specified human. No automatic sending.
+- Coordinate local checkouts through an explicit workspace manifest. Block missing dependencies,
+  cancelled upstream work and cycles. See [coordination](skills/siesta/references/coordination.md).
+- Update the sync script in configured projects.
+
+## 0.10.0
+
+- Set optional spend, review-share and duration limits. Record measured usage, human time,
+  defects, rework and marginal reviewer contributions.
+- Refine upcoming sketches before acceptance. Require independent product evidence for named
+  scenarios and optionally a reviewer from a different model family.
+- Read [measurement and validation](skills/siesta/references/measurement.md) and refresh the sync script.
+
+## 0.9.0
+
+- Add a dependency-free CLI for validation, scheduling, reservations, identifier allocation,
+  reconciliation and delivery merge preflight. Existing concurrency limits remain in force by default.
+- Run the coordinator from the main checkout with the repository configuration on integration.
+  See [Core](skills/siesta/references/core.md). Refresh any installed copy of the sync script.
+
+## 0.8.1
+
+- Exclude missing profiles from ready work. Require positive evidence to infer review closure.
+- Take merge authority only from the repository. Move any intentional local PM merge grant
+  into the reviewed repository configuration through setup.
+- Refresh the repository copy of the GitHub sync script when upgrading Siesta.

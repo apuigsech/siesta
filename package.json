@@ -1,12 +1,13 @@
 {
   "name": "siesta",
-  "version": "0.8.0",
+  "version": "0.11.1",
   "private": true,
   "description": "You nap. They ship. Long, autonomous agent work: define in depth, let agents deliver, decide at checkpoints.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/apuigsech/siesta.git"
   },
+  "bin": { "siesta": "./skills/siesta/scripts/siesta.mjs" },
   "keywords": [
     "pi-package",
     "agents",

@@ -76,7 +76,7 @@ A decision the project manager accepted goes to the checkpoint as a hypothesis, 
 
 ## The number
 
-Take the next number after the highest one used anywhere: the log on the integration branch, the log on your branch, and the log on every other branch that is still open. Fetch first. Where an add-on reaches the code host, include the open pull requests; otherwise, include every remote branch. Say in your report which number you took and any number you skipped.
+For standard ids use Core `allocate D` or `allocate OQ` after fetching, and check open requests and local drafts before recording. For a custom format take the next number after the highest one used anywhere: the log on the integration branch, the log on your branch, and the log on every other branch that is still open. Fetch first. Where an add-on reaches the code host, include the open pull requests; otherwise, include every remote branch. Say in your report which number you took and any number you skipped.
 
 When a branch merges and its number has been taken in the meantime, the branch renumbers its decision before the merge, references included.
 

@@ -4,8 +4,8 @@ Siesta packages a way of working with coding agents as skills that every harness
 Code, Codex, Pi, OpenCode and others. [README.md](README.md) says what the method is and how each
 harness installs it.
 
-**Status.** Fifteen skills in `skills/`, scripts with tests for GitHub sync and read-only status,
-and the manifests for each harness. `adapters/claude/` provides the native status pane. No agents yet.
+**Status.** Sixteen skills in `skills/`, scripts with tests for GitHub sync and read-only status,
+and the manifests for each harness. `adapters/claude/` provides the native status pane. The agent-neutral coordinator CLI lives in `skills/siesta/scripts/`.
 
 ## Rules
 

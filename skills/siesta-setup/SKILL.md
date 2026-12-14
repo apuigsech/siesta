@@ -46,6 +46,9 @@ Ask in this order, skipping what is already settled:
 9. **The sync add-on**, when the remote is on GitHub: whether the plan should show in GitHub's issues. With a yes, follow the setting-up steps of the `siesta-sync-github` skill.
 10. **How workers' sessions open**, when this harness has no way of its own to open a session the human can follow: a command that opens one, such as a new terminal tab running the harness's CLI, or the human starting each one. It belongs to this machine, so it goes in `.siesta/config.local.yaml`.
 
+Offer the optional limits, evaluator and cross-model review in the measurement reference when
+needed. For blocked work that should free a running slot, set the separate open limit in Core.
+
 ## 3. Write
 
 Show the complete `.siesta/config.yaml` and write it after the human's yes; their explicit word that they do not need to see it first counts as that yes. Always write all three `autonomy` keys (`waits_for_human`, `never`, `standing_approvals`) with the values the human approved, even when they match the defaults. For other sections, keep only keys that differ from the defaults. When upgrading a sparse configuration, show its current effective autonomy for approval before materializing it; never claim to know which older defaults the human originally accepted.

@@ -23,6 +23,7 @@ The profile layer applies only to an epic's or a spike's work: starting its work
 
 - Maps merge key by key; a higher layer's value replaces the lower one's.
 - Lists and single values are replaced whole. Lists are never concatenated.
+- Only the committed repository configuration can set `git.integration_branch` or grant the PM merge authority with `git.merge.by`. Ignore and report machine and checkout overrides. The default is `human`.
 - **`autonomy` comes from the repository's file and the layers below it alone.** If the machine's or the checkout's file sets any part of `autonomy`, ignore that part and tell the human: a file nobody reviews must not change what agents may do. A profile never sets it either.
 - Report a key the defaults do not define instead of guessing its meaning. Keys under `addons.<name>` are the exception: each add-on defines its own.
 - `version` must be `1`. Report any other value and stop.
@@ -120,4 +121,4 @@ A path is relative to the repository's root unless it is absolute or starts with
 
 ## Checking a file
 
-Until Siesta ships a validator, check a configuration file by reading it: `version` is `1`, every key exists in the defaults or sits under `addons`, each value is of the kind its default shows or of another kind this reference allows for its key, and every placeholder is in the table above. A profile also holds only the keys [Profiles](#profiles) lists.
+Run `validate` in the configured coordinator checkout. For setup drafts, also check: `version` is `1`, every key exists in the defaults or sits under `addons`, each value is of the kind its default shows or of another kind this reference allows for its key, and every placeholder is in the table above. A profile also holds only the keys [Profiles](#profiles) lists.

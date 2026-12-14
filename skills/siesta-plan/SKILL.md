@@ -66,12 +66,22 @@ Read the product, the architecture, the features and their designs, the decision
 
 - **Phases** deliver something the human can see working. Each has an outcome and completion criteria anyone can check. Each has a slug, lowercase words joined by hyphens and unique in its roadmap, that epics and spikes name in their `phase`. Write `## Phase — <title>`; the older numbered form remains valid. Document order orders the phases. Keep existing headings and links unless asked to change them; renumbering or retitling a phase never changes its slug.
 - **Epics** are one worker's work, reviewed in one pull request or a few, and as independent as their dependencies allow. Their acceptance criteria are checkboxes someone can verify. Carry each settled requirement exactly as its source says it, and name the source: a decision's id, the feature, the architecture.
+- `external` names dependencies in other configured repositories, as `alias/epic-id`. Check cycles with `workspace` before acceptance.
 - `touches` names the parts of the architecture an epic changes, so that epics that touch different parts can run at the same time.
 - `feature` names the feature document an epic builds, by the name in `paths.feature`; `null` when it builds none.
 - **A doubt that could change the plan** is a spike: its question, what to try, the result that decides it, and the fallback, which becomes a proposed decision if the result does not come.
 - **A point only the human can settle** is an open question, listed by its id in the epic's `waits_for`. Write the epic with the open question's proposal, and say in the epic that the answer may change it. `waits_for` holds only open questions' ids; anything else the epic needs from the human goes in its spec's last section.
 - Everything the epic waits for from the human, by the kinds in `autonomy.waits_for_human`, goes in its spec, so the project manager knows before starting it.
 - **A profile** goes in an item's spec when the repository has profiles and the item should not run with the repository's configuration. Show it beside the item in the roadmap's table, and check that its file exists.
+
+## Progressive planning
+
+Run `horizons` on the existing record. Specify the current phase in full. Sketch next-phase epics
+with `detail: sketch` while still proposed. Leave later outcomes and hypotheses at phase level.
+When a phase closes, revisit earlier assumptions and refine the next phase using delivery evidence.
+Re-run the panel and obtain acceptance before starting refined work. Resolve every sketch in the
+phase before acceptance. For held-out acceptance, agree on stable scenario ids before implementation
+and keep the independent fixtures with the evaluator. Changes after acceptance require scope approval.
 
 ## 3. Ask
 

@@ -167,11 +167,14 @@ export function stageFromReviews(notes, pullRequest, { closingPass = false } = {
   const closed = () => !closingPass || isClosing;
   if (recheck != null) {
     const open = /^##\s+F-\d+\s*·\s*(?:Partial|Fails?|Does not hold)/im.test(recheck) || /^###\s+F-\d+/m.test(section(recheck, /^## New findings\s*$/i) ?? '');
+    // A truncated re-check or a new file from a writer still in progress is inconclusive.
+    if (!open && (!roundText || !response || !/^##\s+F-\d+\s*·\s*Holds\b/im.test(recheck) ||
+        !section(recheck, /^## New findings\s*$/i)?.trim())) return stage('recheck', round);
     return open || !closed() ? stage('review', round + 1) : stage('ready', round);
   }
   if (response != null) return stage('recheck', round);
   if (roundText == null) return stage('fixing', round);
-  const nothingOpen = /^-\s*\*\*Outcome:\*\*\s*nothing left open/im.test(roundText) || !/^###\s+F-\d+/m.test(section(roundText, /^## Findings\s*$/i) ?? '');
+  const nothingOpen = /^-\s*\*\*Outcome:\*\*\s*nothing left open/im.test(roundText) && !/^###\s+F-\d+/m.test(section(roundText, /^## Findings\s*$/i) ?? '');
   if (nothingOpen) return closed() ? stage('ready', round) : stage('review', round + 1);
   return stage('fixing', round);
 }
@@ -236,10 +239,21 @@ function loadConfig(root, repo, home, env, warnings) {
     const layer = parseYaml(text);
     checkLayer(layer, path);
     if (layer.extends != null) throw new Error(`Siesta presets are not supported: ${layer.extends}`);
+    if ('git' in layer && (!object(layer.git) || ('merge' in layer.git && !object(layer.git.merge)))) {
+      throw new Error('Invalid git configuration in ' + path);
+    }
     unknownKeys(layer, defaults);
     if (!repository && 'autonomy' in layer) {
       warnings.push(`Ignored autonomy outside repository configuration: ${path}`);
       delete layer.autonomy;
+    }
+    if (!repository && object(layer.git) && 'integration_branch' in layer.git) {
+      warnings.push('Ignored git.integration_branch outside repository configuration: ' + path);
+      delete layer.git.integration_branch;
+    }
+    if (!repository && object(layer.git?.merge) && 'by' in layer.git.merge) {
+      warnings.push('Ignored git.merge.by outside repository configuration: ' + path);
+      delete layer.git.merge.by;
     }
     layers.push(layer);
   }
@@ -282,16 +296,16 @@ function loadConfig(root, repo, home, env, warnings) {
     if (/[{}]/.test(value)) throw new Error(`Unresolved path: ${path}`);
     return resolve(base, value);
   };
-  return { config, expand, profileLoader };
+  return { config, repository, expand, profileLoader };
 }
 const hasClosingPass = config => object(config.roles?.reviewer?.effort) && config.roles.reviewer.effort.closing != null;
 
-export function readStatus({ root = process.cwd(), home = homedir(), env = process.env, now = new Date() } = {}) {
+export function readProject({ root = process.cwd(), home = homedir(), env = process.env, now = new Date() } = {}) {
   root = git(resolve(root), 'rev-parse', '--show-toplevel');
   const warnings = [];
   const origin = tryGit(root, 'remote', 'get-url', 'origin');
   const repo = origin?.replace(/\.git$/, '').match(/[:/]([^/:]+\/[^/]+)$/)?.[1] ?? basename(root);
-  const { config, expand, profileLoader } = loadConfig(root, repo, home, env, warnings);
+  const { config, repository, expand, profileLoader } = loadConfig(root, repo, home, env, warnings);
   let integration = config.git?.integration_branch;
   if (!integration) integration = tryGit(root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD')?.replace(/^origin\//, '');
   if (!integration) throw new Error('Set git.integration_branch, or establish origin/HEAD before opening the panel.');
@@ -315,11 +329,15 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
     try { return frontmatter(text ?? ''); }
     catch (error) { throw new Error(`${path}: ${error.message}`); }
   };
+  const order = new Map();
   const roadmaps = files.filter(path => path.startsWith(`${roadmapsPath}/`) && path.endsWith('.md')).map(path => {
     const text = show(commit, path);
     if (text == null) throw new Error(`Cannot read ${path}`);
     const meta = parse(text, path);
     if (!meta.id) throw new Error(`Missing roadmap id: ${path}`);
+    for (const match of prose(text).matchAll(/^\|\s*\[([^\]]+)\]\(/gm)) {
+      if (!order.has(match[1])) order.set(match[1], order.size);
+    }
     const phases = parsePhases(text);
     for (const phase of phases) {
       if (!phase.slug || !['proposed', 'accepted', 'completed'].includes(phase.status)) warnings.push(`Incomplete phase metadata: ${meta.id} / ${phase.title}`);
@@ -344,6 +362,7 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
   }
   const branches = git(root, 'for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes/origin').split('\n');
   const branchNames = new Set(branches.map(branch => branch.replace(/^refs\/(heads|remotes\/origin)\//, '')));
+  const configs = new Map();
   const epics = files.filter(path => path.startsWith(`${epicsPath}/`) && path.endsWith('/spec.md')).map(path => {
     const text = show(commit, path);
     if (text == null) throw new Error(`Cannot read ${path}`);
@@ -388,18 +407,25 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
     if (branchText != null && JSON.stringify(branchMeta.profile ?? null) !== JSON.stringify(meta.profile ?? null)) warnings.push(`Profile differs on the worker's branch: ${meta.id}`);
     // Without its profile, an epic's closing pass is unknown: take the stricter reading, so that it never shows ready.
     const closingPass = loaded?.error ? true : hasClosingPass(loaded?.config ?? config);
+    configs.set(meta.id, loaded?.config ?? config);
     const delivery = [...new Set([...list(branchMeta.delivery?.urls), ...(branchMeta.delivery?.url ? [branchMeta.delivery.url] : []),
       ...list(meta.delivery?.urls), ...(meta.delivery?.url ? [meta.delivery.url] : []), ...(worker?.pullRequest ? [worker.pullRequest] : [])])].filter(url => /^https?:\/\//.test(url));
+    let stage = !active ? null : normaliseStage(worker?.stage) ??
+      stageFromReviews(notes, worker?.pullRequest || delivery.findLast(url => /\/pull\/\d+/.test(url)), { closingPass });
+    if (loaded?.error && stage?.key === 'ready') stage = { key:'paused', round:null, detail:loaded.error, from:'profile' };
     return {
       id: meta.id, title: meta.title || meta.id, roadmap: meta.roadmap, phase: meta.phase, path, profile, profileError: loaded?.error ?? null,
       status: meta.status, statusOnBranch: branchText == null ? null : branchMeta.status,
       blocked: Object.hasOwn(branchMeta, 'blocked') ? branchMeta.blocked : meta.blocked ?? null,
+      detail: meta.detail ?? 'full', scenarios: meta.scenarios ?? [],
+      kind: meta.kind ?? 'epic', slug, touches: meta.touches ?? [], external: meta.external ?? [],
       dependsOn: list(meta.depends_on), waitsFor: list(meta.waits_for), active,
       criteria: countChecks(section(branchText ?? text, /^## Acceptance criteria\s*$/i)), tasks: countChecks(plan),
       branch, readFrom, worktree, session: worker?.session || null, stageRecorded: worker?.stage || null, since: worker?.since || null,
-      delivery, stage: !active ? null : normaliseStage(worker?.stage) ?? stageFromReviews(notes, worker?.pullRequest || delivery.findLast(url => /\/pull\/\d+/.test(url)), { closingPass }),
+      delivery, stage,
     };
   });
+  epics.sort((a,b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
   if (new Set(epics.map(epic => epic.id)).size !== epics.length) throw new Error('Duplicate epic ids');
   // What each worker's session last said of itself (see readActivity): matched by the worktree it runs in.
   const activity = readActivity(root, now);
@@ -427,7 +453,7 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
     roadmap.completed = own.filter(epic => epic.status === 'completed').length;
     roadmap.active = own.filter(epic => epic.active);
     roadmap.delivered = baseline && previousCommit ? own.filter(epic => epic.status === 'completed' && parse(show(previousCommit, epic.path), epic.path).status !== 'completed').map(({ id, title, delivery }) => ({ id, title, delivery })) : null;
-    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
+    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && epic.detail === 'full' && !epic.profileError && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
     for (const phase of roadmap.phases) {
       const members = own.filter(epic => epic.phase === phase.slug);
       phase.total = members.length;
@@ -440,15 +466,20 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
   const checkpointPath = read(configuredCheckpoint) == null && read(localCheckpoint) != null ? localCheckpoint : configuredCheckpoint;
   const checkpointText = read(checkpointPath);
   const checkpointItems = checkpointText == null ? [] : parseCheckpoint(checkpointText);
-  return {
+  const status = {
     schemaVersion: 1, generatedAt: now.toISOString(), repo, root, mainRoot, activityDir: activityDir(root),
     project: config.project.name || repo, language: config.project.language.human,
     source: { ref: ref.replace('refs/remotes/', '').replace('refs/heads/', ''), commit, fetched: false },
     progress: config.status.progress, roadmaps,
-    capacity: { used: epics.filter(epic => epic.active).length, max: config.execution.max_parallel_epics },
+    capacity: { used: epics.filter(epic => epic.active).length, max: config.execution.max_open_epics ?? config.execution.max_parallel_epics },
     checkpoint: { path: checkpointPath, available: checkpointText != null, modifiedAt: modified(checkpointPath), questions: checkpointItems.filter(item => item.id.startsWith('Q-')), hypotheses: checkpointItems.filter(item => item.id.startsWith('H-')) },
     baseline, pmSources, warnings: [...new Set(warnings)],
   };
+  return { status, config, configs, repository, epics, notes };
+}
+
+export function readStatus(options) {
+  return readProject(options).status;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

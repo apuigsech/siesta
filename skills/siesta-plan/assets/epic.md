@@ -10,9 +10,12 @@ delivery:
 roadmap: <roadmap id>
 phase: <phase slug>
 depends_on: []
+external: []
 waits_for: []
 touches: []
 profile: null
+detail: full
+scenarios: []
 feature: null
 ---
 
