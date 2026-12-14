@@ -1,3 +1,4 @@
+import { pauseReason } from './pauses.mjs';
 import { checkManager, queueErrors } from './lead.mjs';
 import { holds } from './attention.mjs';
 import { evaluationErrors } from './evaluate.mjs';
@@ -36,6 +37,8 @@ export function verify(p, input, state, external = () => false, session) {
     checkManager(p,state,e.id,session);
     errors.push(...queueErrors(p,state,input));
   }
+  const pause = pauseReason(state,e.roadmap,e.id);
+  if (pause) errors.push(pause);
   const questions = holds(p).get(e.id);
   if (questions) errors.push('Open checkpoint '+questions.join(', '));
   const budget = limits(p, state, e);

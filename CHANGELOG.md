@@ -1,5 +1,15 @@
 # Releases
 
+## 0.16.0
+
+- Generate a private, standalone [Visibility & Control dashboard](skills/siesta/references/dashboard.md)
+  in English or Spanish with `siesta dashboard`. Inspect roadmaps, sessions, dependency
+  paths, decisions, delivery order, activity and recorded costs. Optionally import GitHub PRs.
+- Review checkpoint replies and merge order offline, then use the existing CLI checks.
+- Pause new work by project, roadmap or epic. Inspect with `siesta pauses` and apply
+  a reviewed proposal with `siesta pauses FILE --apply`. Running processes continue.
+  Upgrade all coordinators and refresh the installed sync script together.
+
 ## 0.15.0
 
 - Opt in to a [Project Lead](skills/siesta/references/lead.md) for multiple
