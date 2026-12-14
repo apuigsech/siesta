@@ -21,6 +21,12 @@ Use [Siesta Core](skills/siesta/references/core.md) to validate a project, reser
 reconcile interrupted sessions and check merge evidence. Run `node /path/to/siesta/skills/siesta/scripts/siesta.mjs next`
 from the configured checkout. [Release notes](CHANGELOG.md) cover upgrades.
 
+### Checkpoints and multiple repositories
+
+Use `siesta checkpoint web` for an offline decision form or `siesta checkpoint slack` to preview
+an optional Slack thread. `siesta workspace <manifest>` shows work across local checkouts.
+[Coordination](skills/siesta/references/coordination.md) describes the commands and trust boundaries.
+
 ## How it works
 
 Siesta works in three phases.

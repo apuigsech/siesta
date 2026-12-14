@@ -1,7 +1,7 @@
 # Siesta Core
 
 Run `node <installed skills>/siesta/scripts/siesta.mjs` from the main checkout, or use
-the `siesta` executable when linked. Requires Git and Node 20+. Output is JSON. Exit 0 means
+the `siesta` executable when linked. Requires Git and Node 20+. Output is JSON except for `checkpoint web`, which emits HTML. Exit 0 means
 the command completed, 1 means policy or validation failed, and 2 means invalid input or an
 operation that could not complete. An empty queue is a successful query.
 

@@ -5,7 +5,7 @@ import { frontmatter } from '../../siesta-sync-github/scripts/sync-github.mjs';
 import { countChecks } from '../../siesta-status/scripts/read-status.mjs';
 
 // This verifies a caller's fresh host snapshot. The host still enforces the actual merge.
-export function verify(p, input, state) {
+export function verify(p, input, state, external = () => false) {
   const { status, config } = p;
   const { head, base, pr, actions, checks, approvals = [], grants = [] } = input;
   const errors = validate(p, { scope: input.epic });
@@ -28,6 +28,7 @@ export function verify(p, input, state) {
   if (budget.stop) errors.push(...budget.reasons);
   errors.push(...evaluationErrors(e, input));
   check(e.detail === 'full', 'Refine the epic before delivery');
+  check(e.external.every(external), 'Unresolved external dependency');
   check(e.dependsOn.every(id => p.byId.get(id)?.status === 'completed') && !e.waitsFor.length, 'Unresolved dependencies');
   check(status.roadmaps.find(r => r.id === e.roadmap)?.phases.some(x => x.slug === e.phase && x.status === 'accepted'), 'Phase not accepted');
   const text = git(status.root, 'show', head + ':' + e.path);

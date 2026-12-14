@@ -5,15 +5,27 @@ import { project, demand, validate, transact, loadState } from './project.mjs';
 import { schedule, claim, reconcile, allocate } from './scheduler.mjs';
 import { costs, record, limits } from './metrics.mjs';
 import { assess, horizons } from './evaluate.mjs';
+import { answers, page, snapshot } from './checkpoint.mjs';
+import { payload, slack } from './slack.mjs';
+import { workspace } from './workspace.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
 
 export function run(root, [command, arg, ...extra]) {
+  if (command === 'workspace') return workspace(arg).report();
+  if (arg === '--workspace') { extra.unshift(arg); arg = undefined; }
+  let external = () => false;
+  if (extra[0] === '--workspace') {
+    const view = workspace(extra[1], project(root));
+    if (view.errors.length) return { errors:view.errors };
+    external = view.external;
+    extra.splice(0,2);
+  }
   const change = fn => transact(root, fn);
   demand(!extra.length, 'Unexpected arguments');
   if (command === 'record') return change((p, state) => record(p, state, json(arg)));
-  if (command === 'claim') return change((p, state) => claim(p, state, arg));
+  if (command === 'claim') return change((p, state) => claim(p, state, arg, external));
   if (command === 'allocate') return change((p, state) => allocate(p, state, arg));
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
   if (command === 'release') return change((p, state) => {
@@ -26,9 +38,19 @@ export function run(root, [command, arg, ...extra]) {
   const p = project(root);
   const state = loadState(p.dir);
   switch (command) {
+    case 'checkpoint': {
+      const s = snapshot(p);
+      if (arg === 'web') return page(s);
+      if (arg === 'slack') return { digest:s.digest, payload:payload(s) };
+      demand(!arg, 'Expected web or slack');
+      return s;
+    }
+    case 'answers': return answers(snapshot(p), json(arg));
+    case 'slack-send': return slack(snapshot(p), command, arg);
+    case 'slack-replies': return slack(snapshot(p), command, json(arg));
     case 'validate': return { errors: validate(p), warnings: p.status.warnings };
     case 'status': return p.status;
-    case 'next': return schedule(p, state);
+    case 'next': return schedule(p, state, external);
     case 'reconcile': return reconcile(p, state);
     case 'costs': return costs(p, state);
     case 'evaluate': return assess(p, json(arg));
@@ -38,15 +60,15 @@ export function run(root, [command, arg, ...extra]) {
       const result = limits(p, state, p.byId.get(arg));
       return { ...result, ok: !result.stop };
     }
-    case 'verify-merge': return verify(p, json(arg), state);
+    case 'verify-merge': return verify(p, json(arg), state, external);
     default: throw new Error('Unknown command. See references/core.md');
   }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
-    const result = run(process.cwd(), process.argv.slice(2));
-    console.log(JSON.stringify(result, null, 2));
+    const result = await run(process.cwd(), process.argv.slice(2));
+    console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2));
     if (result.errors?.length || result.ok === false) process.exitCode = 1;
   } catch (e) { console.error(e.message); process.exitCode = 2; }
 }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Siesta · Checkpoint</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 16px 70px;max-width:760px;background:#f6f7f3;color:#142e31;font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{margin:14px 6px 26px}small,span{font:600 13px ui-monospace,monospace;color:#126560}
+h1{font-size:clamp(28px,6vw,43px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+h2{font-size:21px;line-height:1.23;margin:8px 0 16px}article,footer{margin:0 0 18px;background:white;border:1px solid #d6e0d9;border-radius:16px;padding:clamp(16px,4vw,27px)}
+.detail{white-space:pre-wrap;color:#354b50}.choices{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+label{font-weight:600}textarea{display:block;width:100%;margin-top:8px;padding:12px;font:inherit;font-weight:400;border-radius:8px;border:1px solid #aebfb7;resize:vertical}
+button{cursor:pointer;border:1px solid #96b0ad;border-radius:8px;padding:10px 15px;background:#f0f9f5;color:#14514e;font:inherit;font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:3px solid #ecb858}button:hover,footer button{background:#124d49;color:white}button:disabled{opacity:.5}
+</style><header></header><main></main><footer></footer>
+<script>
+const s=CHECKPOINT_JSON;
+const es=s.language==='es'||(s.language==='auto'&&navigator.language.startsWith('es'));
+document.documentElement.lang=es?'es':'en';
+const label=(en,spanish)=>es?spanish:en;
+function add(parent,tag,text=''){
+ const e=document.createElement(tag);e.textContent=text;parent.append(e);return e;
+}
+const h=document.querySelector('header'), footer=document.querySelector('footer');
+add(h,'small','SIESTA / '+s.repo+' · '+s.commit.slice(0,8));
+add(h,'h1',label('Decisions for ','Decisiones de ')+s.project);
+add(h,'p',label('Private offline copy. Send the downloaded answers to the coordinator.','Copia privada sin conexión. Envía el archivo de respuestas al coordinador.'));
+const fields=s.items.map(item=>{
+ const card=add(document.querySelector('main'),'article');
+ add(card,'span',item.id);
+ add(card,'h2',item.title);
+ const body=item.detail.replaceAll('**','');
+ add(card,'div',body.replace(item.id,'').replace(/^\s*[-—–:]\s*/,'').replace(item.title,'').trim()).className='detail';
+ const options=add(card,'div');options.className='choices';
+ const area=add(add(card,'label',label('Your answer','Tu respuesta')),'textarea');
+ area.maxLength=2000;area.rows=2;area.placeholder=label('Leave blank to defer','Deja en blanco para aplazar');
+ for(const m of item.detail.matchAll(/^\s*(?:\*\*)?([a-z])\)\s+([^*\n]+)/gmi)){
+   add(options,'button',m[1]+') '+m[2].trim()).onclick=()=>{area.value=m[1];area.focus();update()};
+ }
+ return {id:item.id,area};
+});
+const count=add(footer,'p');count.setAttribute('aria-live','polite');
+const save=add(footer,'button',label('Download answers','Descargar respuestas'));save.id='save';
+function selected(){return fields.map(({id,area})=>({id,answer:area.value.trim()})).filter(a=>a.answer)}
+function update(){const n=selected().length;save.disabled=!n;count.textContent=n+' / '+fields.length+label(' answered',' respondidas')}
+document.addEventListener('input',update);
+save.onclick=()=>{
+ const link=document.createElement('a');
+ const data={digest:s.digest,answers:selected()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ link.href=url;link.download='siesta-'+data.digest+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};update();
+</script></html>

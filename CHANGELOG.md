@@ -1,5 +1,13 @@
 # Releases
 
+## 0.11.0
+
+- Export an offline mobile checkpoint, validate answers and optionally exchange a Slack thread
+  with a specified human. No automatic sending.
+- Coordinate local checkouts through an explicit workspace manifest. Block missing dependencies,
+  cancelled upstream work and cycles. See [coordination](skills/siesta/references/coordination.md).
+- Update the sync script in configured projects.
+
 ## 0.10.0
 
 - Set optional spend, review-share and duration limits. Record measured usage, human time,

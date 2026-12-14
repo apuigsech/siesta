@@ -66,6 +66,7 @@ Read the product, the architecture, the features and their designs, the decision
 
 - **Phases** deliver something the human can see working. Each has an outcome and completion criteria anyone can check. Each has a slug, lowercase words joined by hyphens and unique in its roadmap, that epics and spikes name in their `phase`. Write `## Phase — <title>`; the older numbered form remains valid. Document order orders the phases. Keep existing headings and links unless asked to change them; renumbering or retitling a phase never changes its slug.
 - **Epics** are one worker's work, reviewed in one pull request or a few, and as independent as their dependencies allow. Their acceptance criteria are checkboxes someone can verify. Carry each settled requirement exactly as its source says it, and name the source: a decision's id, the feature, the architecture.
+- `external` names dependencies in other configured repositories, as `alias/epic-id`. Check cycles with `workspace` before acceptance.
 - `touches` names the parts of the architecture an epic changes, so that epics that touch different parts can run at the same time.
 - `feature` names the feature document an epic builds, by the name in `paths.feature`; `null` when it builds none.
 - **A doubt that could change the plan** is a spike: its question, what to try, the result that decides it, and the fallback, which becomes a proposed decision if the result does not come.
