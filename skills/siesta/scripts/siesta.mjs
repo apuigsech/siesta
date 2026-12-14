@@ -10,11 +10,14 @@ import { payload, slack } from './slack.mjs';
 import { workspace } from './workspace.mjs';
 import { begin, finish, resume } from './resume.mjs';
 import { checkManager, publishQueue, updateManager } from './lead.mjs';
+import { pauses, replacePauses } from './pauses.mjs';
+import { dashboard } from './dashboard.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
 
 export function run(root, [command, arg, ...extra]) {
+  if (command === 'dashboard') return dashboard(root, arg === undefined ? [] : [arg,...extra]);
   if (command === 'workspace') return workspace(arg).report();
   let session;
   const flag = extra.indexOf('--pm');
@@ -32,11 +35,16 @@ export function run(root, [command, arg, ...extra]) {
   }
   const change = fn => transact(root, (p,state) => {
     // A coordinator whose checkout predates Lead adoption must not bypass ownership.
-    if (command === 'begin' || command === 'release') {
+    if (['begin','release','pauses'].includes(command)) {
       demand(currentConfig(p), 'Repository configuration differs from integration');
     }
     return fn(p,state);
   }, command);
+  if (command === 'pauses' && arg) {
+    demand(extra.length === 1 && extra[0] === '--apply', 'Expected pauses FILE --apply');
+    const input = json(arg);
+    return change((p,state)=>replacePauses(p,state,input));
+  }
   demand(!extra.length, 'Unexpected arguments');
   if (command === 'pm') return change((p,state)=>updateManager(p,state,json(arg)));
   if (command === 'queue') return change((p,state)=>publishQueue(p,state,json(arg)));
@@ -82,6 +90,7 @@ export function run(root, [command, arg, ...extra]) {
   const p = project(root);
   const state = loadState(p.dir);
   switch (command) {
+    case 'pauses': return pauses(p,state);
     case 'lead':
       demand(p.config.lead.enabled && !arg, 'Expected lead with lead.enabled set in repository configuration');
       return resume(p,state,external).lead;

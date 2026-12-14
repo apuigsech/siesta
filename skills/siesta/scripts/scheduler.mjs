@@ -1,3 +1,4 @@
+import { pauseReason } from './pauses.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { manager, checkManager, distribute } from './lead.mjs';
@@ -18,6 +19,7 @@ export function schedule(p, state, external = () => false) {
   const active = p.epics.filter(e => !done(e) && (e.active || state.claims.some(c => c.id === e.id)));
   const used = { open: active.length, running: 0, review: 0, blocked: 0 };
   const decisions = holds(p);
+  // A pause does not stop a process. Keep its original slot reserved.
   for (const e of active) used[decisions.has(e.id) ? 'blocked' : category(e)]++;
   const errors = validate(p, { scope: '*' });
   const missing = state.claims.filter(c => !p.byId.has(c.id));
@@ -45,6 +47,8 @@ export function schedule(p, state, external = () => false) {
   for (const e of ordered) {
     const budget = budgetLimits(p, state, e);
     const reasons = budget.stop ? [...budget.reasons] : [];
+    const pause = pauseReason(state,e.roadmap,e.id);
+    if (pause) reasons.push(pause);
     if (lead && owners.get(e.roadmap)?.status !== 'live') reasons.push('waiting for PM '+e.roadmap);
     if (decisions.has(e.id)) reasons.push('checkpoint '+decisions.get(e.id).join(', '));
     const predicted = spend.check(e);

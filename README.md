@@ -90,10 +90,22 @@ The work runs in your agent sessions. Keep those sessions running while you're a
 
 ## Inspect a running project
 
-You can ask your PM or Project Lead directly. For a terminal view, use the coordinator from a configured repository. Set the path below to your local Siesta checkout.
+**Visibility & Control** puts the roadmaps, sessions, decisions, merge queue and costs in a single HTML file. Click a blocked epic to see its dependencies, or open a decision to see what your answer affects.
+
+From a configured project, point the command at your Siesta checkout.
 
 ```sh
 SIESTA=/path/to/siesta/skills/siesta/scripts/siesta.mjs
+out=$(mktemp -d)
+node "$SIESTA" dashboard > "$out/siesta.html"
+echo "$out/siesta.html"
+```
+
+Open the file in a browser. Keep it private because it can include checkpoint text and session details. [See how to include GitHub PRs, pause work and export answers](skills/siesta/references/dashboard.md).
+
+For a terminal summary, use the same coordinator.
+
+```sh
 node "$SIESTA" plan
 node "$SIESTA" attention 480
 node "$SIESTA" resume
@@ -108,6 +120,7 @@ These commands preview the next batch, the impact of waiting eight hours and the
 | Decide what agents can do on their own | [Permissions and configuration](docs/operations.md) · [Defaults](skills/siesta/assets/defaults.yaml) |
 | Run multiple roadmaps in one repository | [Project Lead walkthrough](docs/project-lead.md) · [CLI reference](skills/siesta/references/lead.md) |
 | Understand why a task is waiting | [Scheduling](skills/siesta/references/core.md#dynamic-planning) · [Decision priorities](skills/siesta/references/attention.md) |
+| Open the cross-agent dashboard | [Visibility & Control](skills/siesta/references/dashboard.md) |
 | See progress in Claude Code | [Open the Pulse panel](adapters/claude/README.md#open-it) |
 | Coordinate several repositories or use Slack | [Checkpoints and workspaces](skills/siesta/references/coordination.md) |
 | Set budgets and verify acceptance scenarios | [Costs and evaluation](skills/siesta/references/measurement.md) |

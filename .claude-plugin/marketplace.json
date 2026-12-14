@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Siesta for Claude Code.",
-    "version": "0.15.0"
+    "version": "0.16.0"
   },
   "plugins": [
     {
       "name": "siesta",
       "source": "./",
       "description": "Run dozens of agent sessions without losing control. Coordinate roadmaps, review changes and make decisions at one checkpoint.",
-      "version": "0.15.0"
+      "version": "0.16.0"
     }
   ]
 }

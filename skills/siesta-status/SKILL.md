@@ -14,6 +14,11 @@ this skill) emits JSON from local refs and the effective configuration. It neith
 saves a report. Treat its warnings and unavailable fields as gaps to investigate; it does not
 replace the gathering and verification below.
 
+For a visual report, use [Visibility & Control](../siesta/references/dashboard.md).
+Run the coordinator's `dashboard` command from the project checkout and save
+the private HTML outside Git. Tell the human which integration ref it covers.
+Treat exported changes as proposals and keep status reporting read-only.
+
 ## Gather
 
 1. Fetch `origin`. The record is the integration branch, and an active epic's progress is on its own branch.

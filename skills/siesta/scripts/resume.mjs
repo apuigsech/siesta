@@ -1,3 +1,4 @@
+import { pauseReason } from './pauses.mjs';
 import { holds, prioritize } from './attention.mjs';
 import { demand, strings } from './checks.mjs';
 import { reconcile, schedule } from './scheduler.mjs';
@@ -16,6 +17,8 @@ export function begin(p,state,{id,epic,kind,target}) {
     'Operation already exists for this target');
   const e = p.byId.get(epic);
   demand(!['completed','cancelled'].includes(e.status) && state.claims.some(c=>c.id===epic), 'Expected a live reservation');
+  const pause = pauseReason(state,e.roadmap,e.id);
+  demand(!pause, pause);
   demand(!holds(p).has(epic) && !e.blocked && !['human','paused'].includes(e.stage?.key),'Human or project hold');
   demand(!state.operations.some(x=>x.epic===epic && x.kind===kind && x.status==='pending'),
     'Verify the pending operation first');
@@ -51,13 +54,14 @@ export function resume(p,state,external,apply=false) {
     const budget = limits(p,state,e);
     const stage = e.stage?.key;
     const next = pending.some(x=>x.epic===e.id) ? 'verify-operation'
+      : pauseReason(state,e.roadmap,e.id) ? 'wait'
       : budget.stop ? 'budget-checkpoint'
       : decisions.has(e.id) || e.blocked || stage==='human' || stage==='paused' ? 'wait'
       : !e.active ? 'inspect-launch'
       : report.stale.includes(e.id) ? 'verify-session'
       : ['review','recheck','fixing','ready'].includes(stage) ? 'continue-'+stage
       : 'reconnect';
-    jobs.push({ id:e.id, next, session:e.session, branch:e.branch, worktree:e.worktree, stage:e.stage,
+    jobs.push({ id:e.id, next, pause:pauseReason(state,e.roadmap,e.id), session:e.session, branch:e.branch, worktree:e.worktree, stage:e.stage,
       delivery:e.delivery, activity:e.activity, tasks:e.tasks, blocked:e.blocked, budget,
       reservedAt:c?.at ?? null, lastHeartbeat:c?.heartbeat ?? null,
       integrationChanged:c ? c.commit!==p.status.source.commit : null });

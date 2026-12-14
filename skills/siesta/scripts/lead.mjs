@@ -1,3 +1,4 @@
+import { pauseReason } from './pauses.mjs';
 import { demand, git, strings, validate } from './project.mjs';
 
 // The Lead owns one clone. A missed heartbeat is never evidence that a session ended.
@@ -26,6 +27,8 @@ export function updateManager(p, state, { action, roadmap, session, evidence }) 
       demand(previous.roadmap === roadmap, 'Session belongs to another roadmap');
       return { execute:false, manager:previous };
     }
+    const pause = pauseReason(state,roadmap);
+    demand(!pause, pause);
     const plan = p.status.roadmaps.find(r => r.id === roadmap);
     demand(plan && ['active','accepted'].includes(plan.status), 'Expected an active or accepted roadmap');
     demand(!manager(state,roadmap), 'Verify the existing PM before replacing it');
@@ -75,6 +78,12 @@ export function checkManager(p, state, epic, session) {
   demand(owner?.status === 'live' && owner.session === session, 'Expected the live PM for ' + epic);
 }
 
+// Shared with the offline queue preview. Keep this function self-contained.
+export function queueWaits(rows, { roadmap, shared, files }) {
+  return rows.filter(row => row.roadmap === roadmap ||
+    (shared.length && row.shared.length) || files.some(file => row.files.includes(file))).map(row => row.epic);
+}
+
 // Take the full ordered list from the Lead, but derive conflicts from fetched Git objects.
 // Never trust a worker's self-reported list of changed files.
 export function publishQueue(p, state, { base, revision, entries }) {
@@ -96,8 +105,7 @@ export function publishQueue(p, state, { base, revision, entries }) {
       .split('\0').filter(Boolean);
     demand(files.length, 'Empty queue diff');
     const shared = files.filter(file => paths.some(path => file === path || file.startsWith(path+'/')));
-    const waitsFor = rows.filter(row => row.roadmap === e.roadmap ||
-      (shared.length && row.shared.length) || files.some(file => row.files.includes(file))).map(row => row.epic);
+    const waitsFor = queueWaits(rows,{roadmap:e.roadmap, shared, files});
     rows.push({ epic, roadmap:e.roadmap, pr, head, files, shared, waitsFor });
   }
   state.mergeQueue = { base, revision:revision+1, entries:rows };
@@ -132,6 +140,7 @@ export function leadReport(p, state, plan, items, jobs) {
     const running = ['active','accepted'].includes(r.status);
     let next = running ? 'start-pm' : 'wait';
     if (pm) next = running && pm.status === 'live' ? 'coordinate' : 'verify-session';
+    if (pauseReason(state,r.id)) next = 'wait';
     if (plan.errors.length) next = 'resolve-errors';
     return { id:r.id, title:r.title, status:r.status, completed:r.completed, total:r.total,
       pm, next, assignments, dispatch:plan.candidates.filter(own), held:plan.held.filter(h => own(h.id)),
