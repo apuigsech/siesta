@@ -61,6 +61,7 @@ autonomy:                         # only the human decides this section
 
 execution:
   max_parallel_epics: 2
+  scheduling: critical-path       # critical-path | roadmap (legacy order)
   max_running_workers: null       # null inherits max_parallel_epics
   max_in_review: null             # review plus re-check and ready to merge
   max_blocked: null               # stop starting work at this backlog

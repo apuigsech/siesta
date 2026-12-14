@@ -1,5 +1,10 @@
 # Releases
 
+## 0.13.0
+
+- Rank eligible work by critical path and reach, with an opt-out to roadmap order.
+- Forecast spend across active and proposed launches. Refresh the installed sync script.
+
 ## 0.12.0
 
 - Recover coordination state from a local journal. Track external attempts and resume

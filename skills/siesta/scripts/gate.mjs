@@ -45,6 +45,8 @@ export function verify(p, input, state, external = () => false) {
   for (const key of ['scenarios','external','depends_on','waits_for','touches']) {
     check(JSON.stringify(meta[key] ?? []) === JSON.stringify(original[key] ?? []), key + ' changed. Approve a plan revision first.');
   }
+  for (const key of ['estimate_minutes','estimate_usd'])
+    check((meta[key] ?? null)===(original[key] ?? null), 'Approve estimate changes on integration first: '+key);
   check((meta.detail ?? 'full') === 'full' && (meta.kind ?? 'epic') === e.kind, 'Work type changed');
   check((meta.profile ?? 'default') === (e.profile ?? 'default'), 'Approve a profile change on integration first');
   check(meta.id === e.id && meta.roadmap === e.roadmap && meta.phase === e.phase, 'Epic identity changed');

@@ -68,6 +68,7 @@ export function run(root, [command, arg, ...extra]) {
     case 'slack-replies': return slack(snapshot(p), command, json(arg));
     case 'validate': return { errors: validate(p), warnings: p.status.warnings };
     case 'status': return p.status;
+    case 'plan':
     case 'next': return schedule(p, state, external);
     case 'reconcile': return reconcile(p, state);
     case 'costs': return costs(p, state);

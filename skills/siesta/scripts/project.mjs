@@ -36,6 +36,7 @@ export function validate(p, { scope } = {}) {
   for (const key of ['max_running_workers','max_in_review','max_blocked','max_open_epics']) {
     check(c.execution[key] === null || positive(c.execution[key]), 'Invalid execution.' + key);
   }
+  check(['critical-path','roadmap'].includes(c.execution.scheduling),'Invalid execution.scheduling');
   const a = c.autonomy;
   check(strings(a?.never) && strings(a?.waits_for_human), 'Invalid autonomy action lists');
   const grants = a?.standing_approvals;
@@ -69,6 +70,8 @@ export function validate(p, { scope } = {}) {
       check(!e.blocked && e.criteria?.total && e.criteria.done === e.criteria.total, 'Incomplete delivery ' + e.id);
       continue;
     }
+    check(e.estimateMinutes == null || positive(e.estimateMinutes),'Invalid estimate_minutes for '+e.id);
+    check(e.estimateUsd == null || (Number.isFinite(e.estimateUsd) && e.estimateUsd>=0),'Invalid estimate_usd for '+e.id);
     check(strings(e.scenarios) && new Set(e.scenarios).size === e.scenarios.length, 'Invalid scenarios for ' + e.id);
     check(e.detail === 'full' || (e.detail === 'sketch' && e.status === 'proposed'), 'Refine before accepting ' + e.id);
     check(!slugs.has(e.slug), 'Duplicate live slug ' + e.slug);

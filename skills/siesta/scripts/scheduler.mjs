@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { graph, forecast } from './planning.mjs';
 import { limits as budgetLimits } from './metrics.mjs';
 import { demand, git, validate } from './project.mjs';
 
@@ -21,11 +22,31 @@ export function schedule(p, state, external = () => false) {
   const candidates = [], held = [], selected = [];
   const eligible = new Set(p.status.roadmaps.flatMap(r => r.ready.map(e => e.id)));
   const priority = e => e.kind === 'spike' && p.epics.some(w => w.dependsOn.includes(e.id)) ? 0 : 1;
-  for (const e of p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort((a,b) => priority(a)-priority(b))) {
+  const analysis = graph(p.epics);
+  const spend = forecast(p,state,active);
+  const ranking = [];
+  const order = (a,b) => {
+    const left = analysis.nodes.get(a.id), right = analysis.nodes.get(b.id);
+    if (x.scheduling === 'roadmap' || analysis.cyclic) return priority(a)-priority(b);
+    return right.path-left.path || right.downstream.size-left.downstream.size || priority(a)-priority(b);
+  };
+  for (const e of p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort(order)) {
     const budget = budgetLimits(p, state, e);
     const reasons = budget.stop ? [...budget.reasons] : [];
+    const predicted = spend.check(e);
+    if (p.config.budget.on_exceeded==='checkpoint') reasons.push(...predicted);
+    const node = analysis.nodes.get(e.id);
+    ranking.push({id:e.id, path:analysis.cyclic ? null : node.path, slack:node.slack ?? null,
+      dependents:node.downstream.size, estimateUsd:e.estimateUsd, warnings:[...budget.reasons,...predicted]});
     if (e.profile && !e.profileError && validate(p, { scope: e.id }).length) reasons.push('profile validation');
-    if (!eligible.has(e.id)) reasons.push('phase, profile, dependency or blocker');
+    if (!eligible.has(e.id)) {
+      if (e.blocked) reasons.push('blocked');
+      if (e.profileError) reasons.push('profile');
+      if (e.waitsFor.length) reasons.push('waiting for '+e.waitsFor.join(', '));
+      const waiting = e.dependsOn.filter(id=>p.byId.get(id)?.status!=='completed');
+      if (waiting.length) reasons.push('dependencies: '+waiting.join(', '));
+      if (!reasons.length) reasons.push('phase or detail');
+    }
     if (!Array.isArray(e.external) || e.external.some(dep => !external(dep))) reasons.push('external dependency');
     if (errors.length) reasons.push('validation');
     for (const k of Object.keys(used)) {
@@ -38,9 +59,10 @@ export function schedule(p, state, external = () => false) {
       }
     }
     if (reasons.length) held.push({ id: e.id, reasons });
-    else { candidates.push(e.id); selected.push(e); }
+    else { candidates.push(e.id); selected.push(e); spend.reserve(e); }
   }
-  return { candidates, held, used, limits, errors };
+  return { candidates, held, used, limits, errors, strategy:x.scheduling,
+    criticalPath:analysis.criticalPath, length:analysis.length, unit:analysis.unit, ranking };
 }
 
 export function claim(p, state, id, external) {
