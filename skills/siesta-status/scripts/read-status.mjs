@@ -167,11 +167,14 @@ export function stageFromReviews(notes, pullRequest, { closingPass = false } = {
   const closed = () => !closingPass || isClosing;
   if (recheck != null) {
     const open = /^##\s+F-\d+\s*·\s*(?:Partial|Fails?|Does not hold)/im.test(recheck) || /^###\s+F-\d+/m.test(section(recheck, /^## New findings\s*$/i) ?? '');
+    // A truncated re-check or a new file from a writer still in progress is inconclusive.
+    if (!open && (!roundText || !response || !/^##\s+F-\d+\s*·\s*Holds\b/im.test(recheck) ||
+        !section(recheck, /^## New findings\s*$/i)?.trim())) return stage('recheck', round);
     return open || !closed() ? stage('review', round + 1) : stage('ready', round);
   }
   if (response != null) return stage('recheck', round);
   if (roundText == null) return stage('fixing', round);
-  const nothingOpen = /^-\s*\*\*Outcome:\*\*\s*nothing left open/im.test(roundText) || !/^###\s+F-\d+/m.test(section(roundText, /^## Findings\s*$/i) ?? '');
+  const nothingOpen = /^-\s*\*\*Outcome:\*\*\s*nothing left open/im.test(roundText) && !/^###\s+F-\d+/m.test(section(roundText, /^## Findings\s*$/i) ?? '');
   if (nothingOpen) return closed() ? stage('ready', round) : stage('review', round + 1);
   return stage('fixing', round);
 }
@@ -236,10 +239,17 @@ function loadConfig(root, repo, home, env, warnings) {
     const layer = parseYaml(text);
     checkLayer(layer, path);
     if (layer.extends != null) throw new Error(`Siesta presets are not supported: ${layer.extends}`);
+    if ('git' in layer && (!object(layer.git) || ('merge' in layer.git && !object(layer.git.merge)))) {
+      throw new Error('Invalid git configuration in ' + path);
+    }
     unknownKeys(layer, defaults);
     if (!repository && 'autonomy' in layer) {
       warnings.push(`Ignored autonomy outside repository configuration: ${path}`);
       delete layer.autonomy;
+    }
+    if (!repository && object(layer.git?.merge) && 'by' in layer.git.merge) {
+      warnings.push('Ignored git.merge.by outside repository configuration: ' + path);
+      delete layer.git.merge.by;
     }
     layers.push(layer);
   }
@@ -427,7 +437,7 @@ export function readStatus({ root = process.cwd(), home = homedir(), env = proce
     roadmap.completed = own.filter(epic => epic.status === 'completed').length;
     roadmap.active = own.filter(epic => epic.active);
     roadmap.delivered = baseline && previousCommit ? own.filter(epic => epic.status === 'completed' && parse(show(previousCommit, epic.path), epic.path).status !== 'completed').map(({ id, title, delivery }) => ({ id, title, delivery })) : null;
-    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
+    roadmap.ready = own.filter(epic => epic.status === 'planned' && !epic.active && !epic.profileError && !epic.blocked && !epic.waitsFor.length && epic.dependsOn.every(id => completedIds.has(id)) && roadmap.phases.some(phase => phase.slug === epic.phase && phase.status === 'accepted'));
     for (const phase of roadmap.phases) {
       const members = own.filter(epic => epic.phase === phase.slug);
       phase.total = members.length;

@@ -10,9 +10,10 @@ times a day to see what shipped and to make the decisions only you can make.
 
 Siesta is a set of skills any coding agent can load: Claude Code, Codex, Pi, OpenCode and others.
 
-**Status.** All fifteen skills are drafted. Each was tested with agents on scratch repositories,
-first without the skill and then with it, and the delivery skills were run together end to end on a
-simulated code host. They have not yet run a roadmap on GitHub.
+**Status.** Fifteen skills, with offline tests for the status reader, the GitHub mirror and plugin metadata.
+[One earlier Claude Code roadmap](https://github.com/apuigsech/siesta/issues/2) covered 42 epics in
+about 17 days. Its reported costs predate the current review profiles. The offline suite simulates
+the GitHub API and does not establish end-to-end delivery on a live host.
 
 ## How it works
 
@@ -306,7 +307,7 @@ The configuration combines these files, from lowest to highest precedence:
    that names it. See [Profiles](#profiles).
 5. The checkout's file: `.siesta/config.local.yaml`, never committed.
 
-`autonomy` ignores machine, profile and checkout overrides. Setup stores all its approved values in the
+`git.merge.by` and `autonomy` ignore machine, profile and checkout overrides. Setup stores all approved autonomy values in the
 repository, so future defaults cannot change them. Older sparse configurations need their effective
 autonomy confirmed through setup before those values are written explicitly.
 
