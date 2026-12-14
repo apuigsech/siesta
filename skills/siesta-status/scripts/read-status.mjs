@@ -100,7 +100,7 @@ export function parseCheckpoint(text) {
     if (seen.has(match[1])) return [];
     seen.add(match[1]);
     const title = clean(match[2].split('**')[0]);
-    const body = source.slice(match.index, matches[i + 1]?.index ?? source.length).split(/^## /m)[0].trim();
+    const body = source.slice(match.index, matches[i + 1]?.index ?? source.length).split(/\n## /)[0].trim();
     return [{ id: match[1], title, detail: body.slice(0, 8000) }];
   });
 }

@@ -37,6 +37,7 @@ export function validate(p, { scope } = {}) {
     check(c.execution[key] === null || positive(c.execution[key]), 'Invalid execution.' + key);
   }
   check(['critical-path','roadmap'].includes(c.execution.scheduling),'Invalid execution.scheduling');
+  check(positive(c.checkpoints.horizon_minutes),'Invalid checkpoints.horizon_minutes');
   const a = c.autonomy;
   check(strings(a?.never) && strings(a?.waits_for_human), 'Invalid autonomy action lists');
   const grants = a?.standing_approvals;

@@ -1,3 +1,4 @@
+import { holds } from './attention.mjs';
 import { evaluationErrors } from './evaluate.mjs';
 import { limits } from './metrics.mjs';
 import { demand, git, strings, validate } from './project.mjs';
@@ -30,6 +31,8 @@ export function verify(p, input, state, external = () => false) {
   check(files.length > 0, 'Empty diff');
   const e = p.byId.get(input.epic);
   demand(e && !['completed','cancelled','proposed'].includes(e.status), 'An accepted epic or spike is required');
+  const questions = holds(p).get(e.id);
+  if (questions) errors.push('Open checkpoint '+questions.join(', '));
   const budget = limits(p, state, e);
   if (budget.stop) errors.push(...budget.reasons);
   errors.push(...evaluationErrors(e, input));

@@ -1,10 +1,11 @@
+import { summary } from './attention.mjs';
 import { demand } from './checks.mjs';
 import { answers } from './checkpoint.mjs';
 
 export function payload(s) {
   const instruction = s.language === 'es' ? 'Responde en el hilo, una línea por pregunta.' : 'Reply in thread, one line per question.';
   const text = 'Siesta · ' + s.digest + ' · ' + instruction + '  Q-1 a';
-  const sections = [text + '\n' + s.project, ...s.items.map(i => i.detail)];
+  const sections = [text + '\n' + s.project, ...s.items.map(i => summary(i,s.language==='es')+'\n'+i.detail)];
   demand(sections.length <= 50 && sections.every(t => t.length <= 3000), 'Use web for long checkpoints');
   return { text, unfurl_links:false, unfurl_media:false, blocks:sections.map(t => ({
     type:'section', text:{ type:'plain_text', text:t, emoji:false },

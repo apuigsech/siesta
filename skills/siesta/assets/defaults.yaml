@@ -93,6 +93,7 @@ interview:
   questions: rounds               # rounds: the whole frontier at once | one-at-a-time
 
 checkpoints:
+  horizon_minutes: 480              # impact of deferring decisions until the next check-in
   publish: [file]                 # where a checkpoint goes; add-ons add places
   status_first: true              # the checkpoint, and the message that it is open, begin with a status
 

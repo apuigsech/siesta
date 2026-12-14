@@ -93,11 +93,10 @@ export function recover(dir, verify = false) {
     return { state, replayed:false, seq:0 };
   }
   const last = entry(path,names.at(-1),names.length);
-  if (!verify) {
-    let cached;
-    try { cached = read(snapshot); } catch (e) { if (e.code !== 'ENOENT' && !(e instanceof SyntaxError)) throw e; }
-    if (cached && hash(cached) === last.result) return { state:valid(cached), seq:last.seq, replayed:false };
-  }
+  let cached;
+  try { cached = read(snapshot); } catch (e) { if (e.code !== 'ENOENT' && !(e instanceof SyntaxError)) throw e; }
+  demand(!(cached?.revision > last.seq),'Journal incomplete. Restore the Siesta directory.');
+  if (!verify && cached && hash(cached) === last.result) return { state:valid(cached), seq:last.seq, replayed:false };
   const state = empty();
   for (const [i,name] of names.entries()) {
     const row = entry(path,name,i+1);

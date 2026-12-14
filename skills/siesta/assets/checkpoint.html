@@ -11,6 +11,9 @@ h2{font-size:21px;line-height:1.23;margin:8px 0 16px}article,footer{margin:0 0 1
 label{font-weight:600}textarea{display:block;width:100%;margin-top:8px;padding:12px;font:inherit;font-weight:400;border-radius:8px;border:1px solid #aebfb7;resize:vertical}
 button{cursor:pointer;border:1px solid #96b0ad;border-radius:8px;padding:10px 15px;background:#f0f9f5;color:#14514e;font:inherit;font-weight:600}
 button:focus-visible,textarea:focus-visible{outline:3px solid #ecb858}button:hover,footer button{background:#124d49;color:white}button:disabled{opacity:.5}
+.impact{font-size:14px;line-height:1.55;border-left:3px solid #257868;padding:8px 12px;background:#eff8f5;margin:12px 0}
+.now{border-color:#be5b23;background:#fff3e7;color:#783709}
+details{margin:8px 0 16px;font-size:14px}summary{cursor:pointer;font-weight:600}
 </style><header></header><main></main><footer></footer>
 <script>
 const s=CHECKPOINT_JSON;
@@ -28,6 +31,12 @@ const fields=s.items.map(item=>{
  const card=add(document.querySelector('main'),'article');
  add(card,'span',item.id);
  add(card,'h2',item.title);
+ add(card,'div',item.labels[es?1:0]).className='impact '+item.urgency;
+ if(item.affected.length){
+   const details=add(card,'details');
+   add(details,'summary',label('Affected work','Trabajo afectado'));
+   add(details,'div',item.affected.join(', '));
+ }
  const body=item.detail.replaceAll('**','');
  add(card,'div',body.replace(item.id,'').replace(/^\s*[-—–:]\s*/,'').replace(item.title,'').trim()).className='detail';
  const options=add(card,'div');options.className='choices';

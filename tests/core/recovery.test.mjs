@@ -80,3 +80,9 @@ test('resume adopts observed work once, then frees only completed assignments',t
   assert.deepEqual(f.cli('resume','--apply').reservations.closed,['search']);
   assert.deepEqual(f.cli('resume').jobs,[]);
 });
+test('a truncated journal must not silently roll back a recorded launch',t=>{
+  const f=setup(t);f.cli('claim','checkout');f.send('begin',op);
+  assert.throws(()=>f.send('begin',{...op,id:'worker2',target:'new'}),/pending/);
+  rmSync(join(f.dir,'journal','000000000002.json'));
+  assert.throws(()=>f.cli('resume','--apply'),/Journal incomplete/);
+});

@@ -1,5 +1,12 @@
 # Releases
 
+## 0.14.0
+
+- Rank human decisions by deadlines, dependency slack and affected work in the CLI,
+  mobile checkpoint and Slack preview. Explicit holds protect starts and merge checks.
+- Refuse rollback to a truncated journal and overlapping attempts for the same operation kind.
+  Refresh the installed sync script.
+
 ## 0.13.0
 
 - Rank eligible work by critical path and reach, with an opt-out to roadmap order.

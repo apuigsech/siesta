@@ -56,6 +56,15 @@ export function run(root, [command, arg, ...extra]) {
   const p = project(root);
   const state = loadState(p.dir);
   switch (command) {
+    case 'attention': {
+      const horizon = arg===undefined ? p.config.checkpoints.horizon_minutes : Number(arg);
+      demand(Number.isSafeInteger(horizon) && horizon>0,'Expected positive horizon in minutes');
+      const items = p.status.checkpoint.available && (p.status.checkpoint.questions.length || p.status.checkpoint.hypotheses.length)
+        ? snapshot(p,horizon).items : [];
+      const plan=schedule(p,state,external);
+      return { horizon, items, askNow:items.filter(i=>i.urgency==='now').map(i=>i.id),
+        meanwhile:plan.candidates, errors:plan.errors };
+    }
     case 'checkpoint': {
       const s = snapshot(p);
       if (arg === 'web') return page(s);

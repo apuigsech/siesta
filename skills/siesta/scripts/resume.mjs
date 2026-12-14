@@ -1,3 +1,4 @@
+import { holds, prioritize } from './attention.mjs';
 import { demand, strings } from './checks.mjs';
 import { reconcile, schedule } from './scheduler.mjs';
 import { limits } from './metrics.mjs';
@@ -14,6 +15,9 @@ export function begin(p,state,{id,epic,kind,target}) {
     'Operation already exists for this target');
   const e = p.byId.get(epic);
   demand(!['completed','cancelled'].includes(e.status) && state.claims.some(c=>c.id===epic), 'Expected a live reservation');
+  demand(!holds(p).has(epic) && !e.blocked && !['human','paused'].includes(e.stage?.key),'Human or project hold');
+  demand(!state.operations.some(x=>x.epic===epic && x.kind===kind && x.status==='pending'),
+    'Verify the pending operation first');
   demand(!limits(p,state,e).stop, 'Budget checkpoint');
   const operation = { id, epic, kind, target, status:'pending', commit:p.status.source.commit, at:new Date().toISOString() };
   state.operations.push(operation);
@@ -34,18 +38,20 @@ export function resume(p,state,external,apply=false) {
   const report = reconcile(p,state,apply);
   const pending = state.operations.filter(x=>x.status==='pending');
   const jobs = [];
+  const decisions = holds(p);
   for (const e of p.epics) {
     if (['completed','cancelled'].includes(e.status)) continue;
-    const c = state.claims.find(x=>x.id===e.id);
+    let c = state.claims.find(x=>x.id===e.id);
     if (!c && !e.active && !pending.some(x=>x.epic===e.id)) continue;
     if (apply && !c && e.active) {
-      state.claims.push({ id:e.id, commit:p.status.source.commit, at:new Date().toISOString(), adopted:true });
+      c = { id:e.id, commit:p.status.source.commit, at:new Date().toISOString(), adopted:true };
+      state.claims.push(c);
     }
     const budget = limits(p,state,e);
     const stage = e.stage?.key;
     const next = pending.some(x=>x.epic===e.id) ? 'verify-operation'
       : budget.stop ? 'budget-checkpoint'
-      : e.blocked || stage==='human' || stage==='paused' ? 'wait'
+      : decisions.has(e.id) || e.blocked || stage==='human' || stage==='paused' ? 'wait'
       : !e.active ? 'inspect-launch'
       : report.stale.includes(e.id) ? 'verify-session'
       : ['review','recheck','fixing','ready'].includes(stage) ? 'continue-'+stage
@@ -57,5 +63,6 @@ export function resume(p,state,external,apply=false) {
   }
   return { applied:apply, integration:p.status.source, logs:p.status.pmSources, jobs, pending,
     outcomes:state.operations.filter(x=>x.status!=='pending'), checkpoint:p.status.checkpoint,
+    attention:prioritize(p,[...p.status.checkpoint.questions,...p.status.checkpoint.hypotheses]),
     reservations:report, plan:schedule(p,state,external), warnings:p.status.warnings };
 }

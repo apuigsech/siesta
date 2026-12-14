@@ -54,6 +54,8 @@ The second half lets the session stop while it waits for the human.
    - a blocker is resolved: have its author clear `blocked` in the spec and report, then resume the stage it kept;
    - a worker waits for you: answer it;
    - a worker's session ended before its work did: reconcile its assignment and apply the no-progress rule below before resuming it with `siesta-launch-worker`.
+   Run `attention` to identify time-sensitive decisions and the work that can continue.
+   Pause held assignments at a safe boundary, retain their resources and record the question id.
 3. **Start new epics.** Reconcile the worker assignments as `siesta-launch-worker` says; specs on integration alone do not show all occupied slots. Run `next`. Among its candidates, start each planned epic and spike of an accepted phase that can start, with `siesta-launch-worker`, while slots are free. Follow the ranked order. Recompute after each change and explain critical work held back by cost, dependencies or overlaps.
 4. **Carry what waits for the human** to the checkpoint with `siesta-checkpoint`: the workers' questions, approvals and hypotheses, and your own.
 5. **Close a phase.** When all its epics are completed, verify each of its completion criteria yourself, on the integration branch or in what it deploys.

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { holds } from './attention.mjs';
 import { graph, forecast } from './planning.mjs';
 import { limits as budgetLimits } from './metrics.mjs';
 import { demand, git, validate } from './project.mjs';
@@ -15,7 +16,8 @@ export function schedule(p, state, external = () => false) {
     review: x.max_in_review, blocked: x.max_blocked };
   const active = p.epics.filter(e => !done(e) && (e.active || state.claims.some(c => c.id === e.id)));
   const used = { open: active.length, running: 0, review: 0, blocked: 0 };
-  for (const e of active) used[category(e)]++;
+  const decisions = holds(p);
+  for (const e of active) used[decisions.has(e.id) ? 'blocked' : category(e)]++;
   const errors = validate(p, { scope: '*' });
   const missing = state.claims.filter(c => !p.byId.has(c.id));
   for (const c of missing) errors.push('Unresolved reservation: ' + c.id);
@@ -33,6 +35,7 @@ export function schedule(p, state, external = () => false) {
   for (const e of p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort(order)) {
     const budget = budgetLimits(p, state, e);
     const reasons = budget.stop ? [...budget.reasons] : [];
+    if (decisions.has(e.id)) reasons.push('checkpoint '+decisions.get(e.id).join(', '));
     const predicted = spend.check(e);
     if (p.config.budget.on_exceeded==='checkpoint') reasons.push(...predicted);
     const node = analysis.nodes.get(e.id);

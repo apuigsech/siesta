@@ -29,6 +29,10 @@ to restore local reservations, review stages and unresolved external attempts.
 
 ### Checkpoints and multiple repositories
 
+Run `siesta attention 480` to see which answers matter before an eight-hour absence and
+which work can continue. See [attention](skills/siesta/references/attention.md) for impact
+estimates and optional links to work.
+
 Use `siesta checkpoint web` for an offline decision form or `siesta checkpoint slack` to preview
 an optional Slack thread. `siesta workspace <manifest>` shows work across local checkouts.
 [Coordination](skills/siesta/references/coordination.md) describes the commands and trust boundaries.

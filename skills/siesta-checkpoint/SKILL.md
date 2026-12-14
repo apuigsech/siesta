@@ -31,6 +31,14 @@ Questions and approvals use the question reference's shape, and each also says w
 
 Write the file in `project.language.human`, headings and labels included, in the shape of [assets/checkpoint.md](assets/checkpoint.md). When `checkpoints.status_first` is on, the file begins with a current status, written with `siesta-status`, without its "What needs you", and the message that tells the human the checkpoint is open begins with that status's headline. Refresh the status each time the checkpoint changes.
 
+## Prioritize human time
+
+Link genuine blockers to local epics or open questions as in [attention](../siesta/references/attention.md).
+Run `attention` with the minutes until the human can next respond. Put urgent items first
+and explain the work affected, the latest useful response time, reversibility, alternatives
+and recommendation. Preserve the ids. Pause affected workers at a safe boundary and keep
+independent work going. Treat missing estimates as unknown and verify unlinked questions by hand.
+
 ## Telling the human
 
 Tell the human the checkpoint is open, through every place in `checkpoints.publish`, when an item blocks work that nothing else can replace, at a time in `status.meetings`, or when they ask. Smaller items wait in the file for that moment. Every configured add-on is given the moment `checkpoint-opened`.
