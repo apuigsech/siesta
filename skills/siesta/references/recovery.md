@@ -18,6 +18,10 @@ returns the next batch but never starts a duplicate worker or sends a network re
    report and resume a confirmed ended session in its existing worktree.
 4. Refresh the PM log, run `next` and reserve each new launch with `claim`.
 
+When the [Project Lead](lead.md) is enabled, only the Lead runs apply mode.
+The `lead` field includes PM ownership, stale sessions and the delivery queue.
+A replacement PM inherits the existing jobs and pending receipts for its roadmap.
+
 ## Operations that can outlive a session
 
 After claiming work, give each attempt a durable id and a stable target. Before a launch,

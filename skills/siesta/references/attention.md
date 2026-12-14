@@ -22,6 +22,9 @@ human's language. Existing files still work without annotations.
   and merge checks until the human verifies it and the coordinator updates the checkpoint
   and PM log. The coordinator must tell existing workers to pause at a safe boundary.
   Existing phase, dependency, capacity, budget, approval and scope rules still apply.
+- `roadmaps` optionally names roadmap ids for routing, including questions that
+  hold no epic. The [Project Lead](lead.md) also sees every roadmap affected
+  through a dependency. A label alone leaves dispatch unchanged.
 - `due` is an optional absolute UTC deadline to the second. `reversible` is boolean.
   `recommend` is the proposed option or a short suggestion. Never assume a yes.
   Hypotheses are informational. Use a separate question for a genuine blocker.

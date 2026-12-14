@@ -55,6 +55,11 @@ For any epic with `scenarios`, have `siesta-evaluate` test the candidate before 
 and require `verify-merge` to pass. Verify the origin of every approval yourself. Rebuild the
 evidence after any head or base change.
 
+With `lead.enabled`, wait for the [Lead queue](../siesta/references/lead.md#order-delivery-prs).
+Use `--pm <session>` on `verify-merge` and `begin`. For a delivery, reserve the
+merge attempt with the full proof, record its receipt and notify the Lead before
+the queue changes. Coordinate recording-only changes directly with the Lead.
+
 Serialize this project manager's merges. Immediately before requesting a merge, re-read both the pull request head and the integration commit; if either changed since validation, return to the checks above. Use the host's up-to-date-branch protection or merge queue when available to guard concurrent merges by others. Head pinning alone does not atomically pin the base. Merge with the host's own tool, by `git.merge.method`, pinned to the reviewed head, so that nothing else gets in. On GitHub:
 
 ```bash

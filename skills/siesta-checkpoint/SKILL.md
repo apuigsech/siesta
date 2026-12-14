@@ -12,7 +12,12 @@ argument-hint: "[your answers, such as Q-2 yes, H-3 no: …]"
 
 ## Who writes it
 
-The checkpoint is `paths.checkpoint`, in the main checkout, never committed. The session working there writes it: the project manager while the roadmap runs, or the session the human works with. A session in a worktree of its own does not see that file. It puts its items in its report, and the project manager carries them into the checkpoint.
+When `lead.enabled` is true, only the Project Lead writes and publishes the
+combined checkpoint. Each PM sends questions, affected epic ids and hypotheses
+to the Lead. Follow the [Lead protocol](../siesta/references/lead.md#bring-one-checkpoint-to-the-human)
+and route verified answers to every affected PM.
+
+The checkpoint is `paths.checkpoint`, in the main checkout, never committed. The session working there writes it: the Project Lead when enabled, otherwise the project manager while the roadmap runs, or the session the human works with. A session in a worktree of its own does not see that file. It puts its items in its report, and the project manager carries them into the checkpoint.
 
 Write an item as soon as it arises. A checkpoint does not stop the work that does not depend on it.
 

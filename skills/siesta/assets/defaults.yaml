@@ -13,6 +13,7 @@ project:
 
 roles:                            # harness, model and effort per role; current: as the session doing the starting; default: the harness's default
   define:    { harness: current, model: current, effort: current }
+  lead:      { harness: current, model: current, effort: current }
   pm:        { harness: current, model: current, effort: current }   # effort: one value, or one per activity: { default, plan, review }
   worker:    { harness: current, model: current, effort: current }
   spike:     { harness: current, model: current, effort: current }
@@ -58,6 +59,10 @@ autonomy:                         # only the human decides this section
   waits_for_human: [decision, phase-acceptance, scope-change, merge-without-panel, infra-apply, new-cost, delete, security]
   never: [push-integration-branch, force-push]
   standing_approvals: []          # entries: { id, allows, granted, said }
+
+lead:                             # only the committed repository can opt in
+  enabled: false
+  shared_paths: []                # repository-relative files or directories in one shared merge lane
 
 execution:
   max_parallel_epics: 2

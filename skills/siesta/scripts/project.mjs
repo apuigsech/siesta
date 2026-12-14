@@ -21,13 +21,17 @@ export function project(root) {
   return p;
 }
 
+export function currentConfig({ status }) {
+  const tracked = git(status.root, 'show', status.source.commit + ':.siesta/config.yaml');
+  return tracked === readFileSync(join(status.root, '.siesta/config.yaml'), 'utf8').trimEnd();
+}
+
 export function validate(p, { scope } = {}) {
   const { config: c, repository, status, epics, byId } = p;
   const errors = status.warnings.filter(w => /^(Unknown configuration|Ambiguous worker|Incomplete phase|Closed phase|Ignored profile key|Legacy blocked|Epic has no)/.test(w));
   const check = (ok, label) => { if (!ok) errors.push(label); };
   errors.push(...budgetErrors(c));
-  const tracked = git(status.root, 'show', status.source.commit + ':.siesta/config.yaml');
-  check(tracked === readFileSync(join(status.root, '.siesta/config.yaml'), 'utf8').trimEnd(),
+  check(currentConfig(p),
     'Repository configuration differs from integration. Run the coordinator from a clean, current checkout.');
   check(repository.version === 1, 'Expected version: 1 in repository configuration');
   check(['human','pm'].includes(c.git.merge.by), 'Invalid git.merge.by');
@@ -37,6 +41,11 @@ export function validate(p, { scope } = {}) {
     check(c.execution[key] === null || positive(c.execution[key]), 'Invalid execution.' + key);
   }
   check(['critical-path','roadmap'].includes(c.execution.scheduling),'Invalid execution.scheduling');
+  check(typeof c.lead?.enabled === 'boolean', 'Invalid lead.enabled');
+  const paths = c.lead?.shared_paths;
+  check(strings(paths) && paths.every(path => path.trim() === path &&
+    !/[\\*?\[\]\x00-\x1f]/.test(path) && !path.split('/').some(part => ['', '.', '..'].includes(part))),
+    'Expected repository-relative files or directories in lead.shared_paths');
   check(positive(c.checkpoints.horizon_minutes),'Invalid checkpoints.horizon_minutes');
   const a = c.autonomy;
   check(strings(a?.never) && strings(a?.waits_for_human), 'Invalid autonomy action lists');

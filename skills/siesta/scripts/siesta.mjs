@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { project, demand, validate, transact, loadState } from './project.mjs';
+import { project, currentConfig, demand, validate, transact, loadState } from './project.mjs';
 import { schedule, claim, reconcile, allocate } from './scheduler.mjs';
 import { costs, record, limits, reconcileCost } from './metrics.mjs';
 import { assess, horizons } from './evaluate.mjs';
@@ -9,12 +9,19 @@ import { answers, page, snapshot } from './checkpoint.mjs';
 import { payload, slack } from './slack.mjs';
 import { workspace } from './workspace.mjs';
 import { begin, finish, resume } from './resume.mjs';
+import { checkManager, publishQueue, updateManager } from './lead.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
 
 export function run(root, [command, arg, ...extra]) {
   if (command === 'workspace') return workspace(arg).report();
+  let session;
+  const flag = extra.indexOf('--pm');
+  if (flag !== -1) {
+    demand(['claim','verify-merge','begin','release'].includes(command) && extra[flag+1], 'Unexpected or missing PM session');
+    session = extra.splice(flag,2)[1];
+  }
   if (arg === '--workspace') { extra.unshift(arg); arg = undefined; }
   let external = () => false;
   if (extra[0] === '--workspace') {
@@ -23,9 +30,27 @@ export function run(root, [command, arg, ...extra]) {
     external = view.external;
     extra.splice(0,2);
   }
-  const change = fn => transact(root, fn, command);
+  const change = fn => transact(root, (p,state) => {
+    // A coordinator whose checkout predates Lead adoption must not bypass ownership.
+    if (command === 'begin' || command === 'release') {
+      demand(currentConfig(p), 'Repository configuration differs from integration');
+    }
+    return fn(p,state);
+  }, command);
   demand(!extra.length, 'Unexpected arguments');
-  if (command === 'begin') return change((p,state)=>begin(p,state,json(arg)));
+  if (command === 'pm') return change((p,state)=>updateManager(p,state,json(arg)));
+  if (command === 'queue') return change((p,state)=>publishQueue(p,state,json(arg)));
+  if (command === 'begin') return change((p,state)=>{
+    const input = json(arg);
+    checkManager(p,state,input.epic,session);
+    if (p.config.lead.enabled && input.kind === 'merge') {
+      demand(input.proof && input.proof.epic === input.epic && input.proof.pr === input.target,
+        'Expected matching merge proof');
+      const verdict = verify(p,input.proof,state,external,session);
+      demand(verdict.ok,verdict.errors.join(', '));
+    }
+    return begin(p,state,input);
+  });
   if (command === 'finish') return change((p,state)=>finish(state,json(arg)));
   if (command === 'resume') {
     demand(!arg || arg === '--apply','Expected resume [--apply]');
@@ -35,7 +60,7 @@ export function run(root, [command, arg, ...extra]) {
   }
   if (command === 'record') return change((p, state) => record(p, state, json(arg)));
   if (command === 'reconcile-cost') return change((p, state) => reconcileCost(p, state, json(arg)));
-  if (command === 'claim') return change((p, state) => claim(p, state, arg, external));
+  if (command === 'claim') return change((p, state) => claim(p, state, arg, external, session));
   if (command === 'heartbeat') return change((p, state) => {
     const assignment = state.claims.find(c => c.id === arg);
     demand(assignment && p.byId.has(arg), 'Unknown reservation');
@@ -45,6 +70,7 @@ export function run(root, [command, arg, ...extra]) {
   if (command === 'allocate') return change((p, state) => allocate(p, state, arg));
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
   if (command === 'release') return change((p, state) => {
+    checkManager(p,state,arg,session);
     const e = p.byId.get(arg);
     demand(!state.operations.some(x=>x.epic===arg && (x.status==='pending' || (x.kind==='launch' && x.status==='done'))),
       'Resolve the outstanding assignment before releasing');
@@ -56,6 +82,9 @@ export function run(root, [command, arg, ...extra]) {
   const p = project(root);
   const state = loadState(p.dir);
   switch (command) {
+    case 'lead':
+      demand(p.config.lead.enabled && !arg, 'Expected lead with lead.enabled set in repository configuration');
+      return resume(p,state,external).lead;
     case 'attention': {
       const horizon = arg===undefined ? p.config.checkpoints.horizon_minutes : Number(arg);
       demand(Number.isSafeInteger(horizon) && horizon>0,'Expected positive horizon in minutes');
@@ -88,7 +117,7 @@ export function run(root, [command, arg, ...extra]) {
       const result = limits(p, state, p.byId.get(arg));
       return { ...result, ok: !result.stop };
     }
-    case 'verify-merge': return verify(p, json(arg), state, external);
+    case 'verify-merge': return verify(p, json(arg), state, external, session);
     default: throw new Error('Unknown command. See references/core.md');
   }
 }

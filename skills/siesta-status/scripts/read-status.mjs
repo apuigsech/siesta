@@ -243,6 +243,10 @@ function loadConfig(root, repo, home, env, warnings) {
       throw new Error('Invalid git configuration in ' + path);
     }
     unknownKeys(layer, defaults);
+    if (!repository && 'lead' in layer) {
+      warnings.push('Ignored lead outside repository configuration: ' + path);
+      delete layer.lead;
+    }
     if (!repository && 'autonomy' in layer) {
       warnings.push(`Ignored autonomy outside repository configuration: ${path}`);
       delete layer.autonomy;

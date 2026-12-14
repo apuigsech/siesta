@@ -5,6 +5,14 @@ the `siesta` executable when linked. Requires Git and Node 20+. Output is JSON e
 the command completed, 1 means policy or validation failed, and 2 means invalid input or an
 operation that could not complete. An empty queue is a successful query.
 
+## Coordinating multiple roadmaps
+
+The optional [Project Lead](lead.md) runs one coordinator for several PMs.
+Use `lead` for the combined report, `pm` for session ownership and `queue` for
+delivery order. In this mode, add `--pm <session>` to `claim`, `release`, `begin`
+and `verify-merge`. Capacity is shared across live PMs before applying the
+configured priority order. The default single-PM workflow is unchanged.
+
 ## Coordinator loop
 
 1. Fetch origin. Run `siesta validate` to check configuration, profiles, phases, dependencies,

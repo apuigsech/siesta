@@ -10,9 +10,20 @@ argument-hint: "[roadmap id]"
 
 **Outcome:** the roadmap is `completed`, with the human's yes, or the checkpoint holds what only the human can unblock and nothing else can move. Until then, the session keeps working.
 
+## When a Project Lead is enabled
+
+With `lead.enabled`, use the [Lead protocol](../siesta/references/lead.md) throughout
+the loop below. The Lead owns recovery of the shared coordinator, the main checkpoint
+and all human meetings. Report questions, status, proposed closures and answers to
+the Lead instead of editing the checkpoint or contacting the human separately.
+Check the original human evidence before acting. Resume only this roadmap's jobs,
+maintain the assigned PM heartbeat, and take only its `dispatch` list. Pass your
+`--pm` session to Core for claims, releases, external attempts and delivery checks.
+Wait for your queue turn. Refer cross-roadmap conflicts to the Lead.
+
 ## Recover the coordinator
 
-On startup or after interruption, fetch refs, read `resume` and follow the
+Without a Lead, on startup or after interruption, fetch refs, read `resume` and follow the
 [recovery procedure](../siesta/references/recovery.md). Run `resume --apply` in the coordinator
 checkout. Resolve uncertain operations against the host before resuming the recorded stage.
 Use `begin` and `finish` for external operations on claimed epics. A receipt never gives permission.

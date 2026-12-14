@@ -17,6 +17,7 @@ Siesta lets agents take a project from a defined roadmap to merged work over lon
 |---|---|---|
 | Human | — | Decides; owns the configuration's `autonomy` |
 | Definer | `define` | Interviews the human; writes the product, architecture, decisions and roadmap |
+| Project Lead | `lead` | Coordinates PMs in one repository, orders shared merges and owns the combined checkpoint when enabled |
 | Project manager | `pm` | Runs the roadmap, starts workers, reviews, merges, opens checkpoints |
 | Worker | `worker` | Delivers one epic in its own branch and worktree, up to a pull request |
 | Spike worker | `spike` | Delivers a spike: a verdict that becomes a decision |
@@ -41,6 +42,10 @@ The work of one epic or spike reads the effective configuration with that item's
 Follow the [Core reference](references/core.md) for executable operations. Resolve the CLI from
 this skill's scripts directory. The coordinator runs it from the main checkout after fetching.
 Follow the [measurement reference](references/measurement.md) for spend limits, usage and acceptance. Never run a candidate branch's own copy to authorize that branch.
+
+When `lead.enabled` is true, use `siesta-lead` and the [Lead protocol](references/lead.md).
+One Lead operates the coordinator. PMs run their own roadmaps under it. A review
+round's lead remains the reviewer responsible for that round.
 
 For linked repositories, follow the [coordination reference](references/coordination.md).
 Fetch each origin and pass the same trusted workspace file to every scheduling and merge check.
@@ -80,6 +85,7 @@ At each of these moments, load every configured add-on's skill and do what it sa
 | `siesta-review` | A pull request or a plan is to be reviewed, a review round answered, or its fixes re-checked |
 | `siesta-status` | The human asks how the work is going, or a meeting time comes |
 | `siesta-checkpoint` | Something waits for the human while they are away, or they answer an open checkpoint |
+| `siesta-lead` | Several roadmaps share one coordinator and the repository has opted into a Project Lead |
 | `siesta-run-roadmap` | The project manager is to run, continue or resume a roadmap, or a worker's message or the human's answer reaches it |
 | `siesta-launch-worker` | An epic or a spike is to start, or its worker's session ended before its work did |
 | `siesta-work-epic` | A brief names this session as an epic's or a spike's worker, or its pull request gets a review round |

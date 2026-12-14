@@ -46,6 +46,11 @@ Ask in this order, skipping what is already settled:
 9. **The sync add-on**, when the remote is on GitHub: whether the plan should show in GitHub's issues. With a yes, follow the setting-up steps of the `siesta-sync-github` skill.
 10. **How workers' sessions open**, when this harness has no way of its own to open a session the human can follow: a command that opens one, such as a new terminal tab running the harness's CLI, or the human starting each one. It belongs to this machine, so it goes in `.siesta/config.local.yaml`.
 
+When the human wants several roadmap managers in the same repository, offer the
+optional [Project Lead](../siesta/references/lead.md). Discuss which shared paths
+need to merge in order. Leave `lead.enabled` off unless requested. The Lead
+never changes who can approve a merge.
+
 Offer the optional limits, evaluator and cross-model review in the measurement reference when
 needed. For blocked work that should free a running slot, set the separate open limit in Core.
 
