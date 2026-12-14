@@ -15,8 +15,8 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools",
-      "version": "0.14.0",
-      "description": "You nap. They ship. Long, autonomous agent work: define in depth, let agents deliver, decide at checkpoints.",
+      "version": "0.15.0",
+      "description": "Run dozens of agent sessions without losing control. Coordinate roadmaps, review changes and make decisions at one checkpoint.",
       "keywords": [
         "agents",
         "autonomy",

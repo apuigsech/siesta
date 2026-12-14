@@ -1,3 +1,4 @@
+import { checkManager, queueErrors } from './lead.mjs';
 import { holds } from './attention.mjs';
 import { evaluationErrors } from './evaluate.mjs';
 import { limits } from './metrics.mjs';
@@ -12,7 +13,7 @@ function criteria(text) {
 }
 
 // This verifies a caller's fresh host snapshot. The host still enforces the actual merge.
-export function verify(p, input, state, external = () => false) {
+export function verify(p, input, state, external = () => false, session) {
   const { status, config } = p;
   const { head, base, pr, actions, checks, approvals = [], grants = [] } = input;
   const errors = validate(p, { scope: input.epic });
@@ -31,6 +32,10 @@ export function verify(p, input, state, external = () => false) {
   check(files.length > 0, 'Empty diff');
   const e = p.byId.get(input.epic);
   demand(e && !['completed','cancelled','proposed'].includes(e.status), 'An accepted epic or spike is required');
+  if (config.lead.enabled) {
+    checkManager(p,state,e.id,session);
+    errors.push(...queueErrors(p,state,input));
+  }
   const questions = holds(p).get(e.id);
   if (questions) errors.push('Open checkpoint '+questions.join(', '));
   const budget = limits(p, state, e);

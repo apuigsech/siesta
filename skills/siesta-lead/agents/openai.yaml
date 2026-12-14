@@ -1,0 +1,7 @@
+interface:
+  display_name: "Siesta: project lead"
+  short_description: "Coordinate roadmap managers and shared merges"
+  default_prompt: "Use $siesta-lead to coordinate the active roadmaps and bring me one checkpoint."
+
+policy:
+  allow_implicit_invocation: true

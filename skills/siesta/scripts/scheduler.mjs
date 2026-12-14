@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { manager, checkManager, distribute } from './lead.mjs';
 import { holds } from './attention.mjs';
 import { graph, forecast } from './planning.mjs';
 import { limits as budgetLimits } from './metrics.mjs';
@@ -32,9 +33,19 @@ export function schedule(p, state, external = () => false) {
     if (x.scheduling === 'roadmap' || analysis.cyclic) return priority(a)-priority(b);
     return right.path-left.path || right.downstream.size-left.downstream.size || priority(a)-priority(b);
   };
-  for (const e of p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort(order)) {
+  const lead = p.config.lead.enabled;
+  const waiting = p.epics.filter(e => e.status === 'planned' && !active.includes(e)).sort(order);
+  const owners = new Map();
+  if (lead) {
+    for (const r of p.status.roadmaps) {
+      if (['accepted','active'].includes(r.status)) owners.set(r.id,manager(state,r.id));
+    }
+  }
+  const ordered = lead ? distribute(waiting, active, selected, state.turns) : waiting;
+  for (const e of ordered) {
     const budget = budgetLimits(p, state, e);
     const reasons = budget.stop ? [...budget.reasons] : [];
+    if (lead && owners.get(e.roadmap)?.status !== 'live') reasons.push('waiting for PM '+e.roadmap);
     if (decisions.has(e.id)) reasons.push('checkpoint '+decisions.get(e.id).join(', '));
     const predicted = spend.check(e);
     if (p.config.budget.on_exceeded==='checkpoint') reasons.push(...predicted);
@@ -62,16 +73,25 @@ export function schedule(p, state, external = () => false) {
       }
     }
     if (reasons.length) held.push({ id: e.id, reasons });
-    else { candidates.push(e.id); selected.push(e); spend.reserve(e); }
+    else {
+      candidates.push(e.id);
+      selected.push(e);
+      spend.reserve(e);
+    }
   }
   return { candidates, held, used, limits, errors, strategy:x.scheduling,
     criticalPath:analysis.criticalPath, length:analysis.length, unit:analysis.unit, ranking };
 }
 
-export function claim(p, state, id, external) {
+export function claim(p, state, id, external, session) {
+  checkManager(p,state,id,session);
   const plan = schedule(p, state, external);
   demand(plan.candidates.includes(id), 'Not schedulable: ' + id + ' ' + JSON.stringify(plan.held.find(e => e.id === id) ?? plan.errors));
   const item = { id, commit: p.status.source.commit, at: new Date().toISOString() };
+  if (p.config.lead.enabled) {
+    const roadmap = p.byId.get(id).roadmap;
+    state.turns = [...(state.turns ?? []).filter(r => r !== roadmap), roadmap];
+  }
   state.claims.push(item);
   return item;
 }

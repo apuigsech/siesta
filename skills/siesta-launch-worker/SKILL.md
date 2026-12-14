@@ -24,6 +24,9 @@ A new epic or spike starts when all of these hold:
 - the profile its spec names, if any, can be read on the integration branch, as the configuration reference says;
 - the reconciled assignments leave a free slot, and with `parallel_when: disjoint-files`, its `touches` share nothing with an assigned epic's.
 
+With `lead.enabled`, use only the owning PM's dispatch list. Include `--pm <session>`
+on `claim`, `begin` and `release` as described in the [Lead protocol](../siesta/references/lead.md).
+
 After the checks above, run `claim <id>` through Core before a new launch. Stop on refusal. Reconcile a prior reservation before resuming it. Always start from the integration branch. A reviewed dependency that has not merged is still a dependency to wait for.
 
 ## 2. The worktree and the branch

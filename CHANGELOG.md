@@ -1,5 +1,15 @@
 # Releases
 
+## 0.15.0
+
+- Opt in to a [Project Lead](skills/siesta/references/lead.md) for multiple
+  roadmap PMs in one repository. Share worker capacity, track dependencies,
+  recover PM assignments and route decisions through one checkpoint.
+- Order delivery PRs using fetched Git paths and pin the queue to integration,
+  PR URLs and heads. Existing approval rules still apply.
+- Upgrade all coordinator sessions and refresh the installed sync script together.
+  Existing repositories keep their current workflow until `lead.enabled` is set.
+
 ## 0.14.0
 
 - Rank human decisions by deadlines, dependency slack and affected work in the CLI,

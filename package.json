@@ -1,8 +1,8 @@
 {
   "name": "siesta",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
-  "description": "You nap. They ship. Long, autonomous agent work: define in depth, let agents deliver, decide at checkpoints.",
+  "description": "Run dozens of agent sessions without losing control. Coordinate roadmaps, review changes and make decisions at one checkpoint.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/apuigsech/siesta.git"

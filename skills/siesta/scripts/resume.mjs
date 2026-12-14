@@ -1,6 +1,7 @@
 import { holds, prioritize } from './attention.mjs';
 import { demand, strings } from './checks.mjs';
 import { reconcile, schedule } from './scheduler.mjs';
+import { leadReport } from './lead.mjs';
 import { limits } from './metrics.mjs';
 
 // A permit is only returned on first insert. After a lost reply check the host, never replay blindly.
@@ -61,8 +62,10 @@ export function resume(p,state,external,apply=false) {
       reservedAt:c?.at ?? null, lastHeartbeat:c?.heartbeat ?? null,
       integrationChanged:c ? c.commit!==p.status.source.commit : null });
   }
-  return { applied:apply, integration:p.status.source, logs:p.status.pmSources, jobs, pending,
+  const plan = schedule(p,state,external);
+  const attention = prioritize(p,[...p.status.checkpoint.questions,...p.status.checkpoint.hypotheses]);
+  return { ...(p.config.lead.enabled ? { lead:leadReport(p,state,plan,attention,jobs) } : {}),
+    applied:apply, integration:p.status.source, logs:p.status.pmSources, jobs, pending,
     outcomes:state.operations.filter(x=>x.status!=='pending'), checkpoint:p.status.checkpoint,
-    attention:prioritize(p,[...p.status.checkpoint.questions,...p.status.checkpoint.hypotheses]),
-    reservations:report, plan:schedule(p,state,external), warnings:p.status.warnings };
+    attention, reservations:report, plan, warnings:p.status.warnings };
 }

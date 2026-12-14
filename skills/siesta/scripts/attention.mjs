@@ -2,7 +2,7 @@ import { demand, strings } from './checks.mjs';
 import { graph } from './planning.mjs';
 
 const marker = /^\s*<!--\s*siesta\s+(.+?)\s*-->\s*$/gm;
-const fields = ['blocks','questions','due','reversible','recommend'];
+const fields = ['blocks','questions','due','reversible','recommend','roadmaps'];
 const tiers = ['now','soon','later','info'];
 
 function describe(p,item) {
@@ -22,12 +22,14 @@ function describe(p,item) {
     && Number.isFinite(Date.parse(due)) && new Date(due).toISOString().replace('.000Z','Z')===due),invalid);
   demand(reversible===null || typeof reversible==='boolean',invalid);
   demand(recommend===null || (strings([recommend]) && recommend.length<=200),invalid);
+  const roadmaps = data.roadmaps === undefined ? [] : data.roadmaps;
+  demand(strings(roadmaps) && roadmaps.every(id => p.status.roadmaps.some(r => r.id === id)),invalid);
   const info = item.id.startsWith('H-');
   demand(!info || !(blocks.length || questions.length || due),invalid);
   const direct = info ? [] : p.epics.filter(e=>!['completed','cancelled'].includes(e.status) &&
     (blocks.includes(e.id) || e.waitsFor.some(id=>questions.includes(id)) ||
       (e.stage?.key==='human' && e.stage.detail?.match(/\bQ-\d+\b/g)?.includes(item.id)))).map(e=>e.id);
-  return {...item, detail:item.detail.replace(marker,'\n').trim(), direct, info, due, reversible, recommend};
+  return {...item, roadmaps, detail:item.detail.replace(marker,'\n').trim(), direct, info, due, reversible, recommend};
 }
 
 export function holds(p) {
@@ -62,7 +64,8 @@ export function prioritize(p,items,horizon=p.config.checkpoints.horizon_minutes,
     const urgency = row.info ? 'info'
       : (needInMinutes!==null && needInMinutes<=0) || (!timed && row.direct.length && path===g.length) ? 'now'
       : (needInMinutes!==null && needInMinutes<=horizon) || (!timed && row.direct.length) ? 'soon' : 'later';
-    return { ...row, urgency, affected:[...affected], needInMinutes, delayMinutes, horizon };
+    const roadmaps = [...new Set([...row.roadmaps,...Array.from(affected,id=>p.byId.get(id).roadmap)])];
+    return { ...row, roadmaps, urgency, affected:[...affected], needInMinutes, delayMinutes, horizon };
   });
   return rows.sort((a,b)=>tiers.indexOf(a.urgency)-tiers.indexOf(b.urgency)
     || (a.needInMinutes ?? Infinity)-(b.needInMinutes ?? Infinity)
@@ -73,6 +76,7 @@ export function summary(row,es) {
   const label = (en,spanish)=>es ? spanish : en;
   const names = es ? ['Ahora','Pronto','Después','Informativo'] : ['Now','Soon','Later','FYI'];
   const parts = [names[tiers.indexOf(row.urgency)]];
+  if (row.roadmaps?.length) parts.push(row.roadmaps.join(', '));
   if (row.affected.length) parts.push(row.affected.length+label(' affected',' afectadas'));
   if (row.delayMinutes!==null) parts.push(label('Delay','Retraso')+' +'+row.delayMinutes+' min'+
     label(' if you wait ',' si esperas ')+row.horizon+' min');
