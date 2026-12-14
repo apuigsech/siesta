@@ -1,5 +1,23 @@
 # Releases
 
+## 0.14.0
+
+- Rank human decisions by deadlines, dependency slack and affected work in the CLI,
+  mobile checkpoint and Slack preview. Explicit holds protect starts and merge checks.
+- Refuse rollback to a truncated journal and overlapping attempts for the same operation kind.
+  Refresh the installed sync script.
+
+## 0.13.0
+
+- Rank eligible work by critical path and reach, with an opt-out to roadmap order.
+- Forecast spend across active and proposed launches. Refresh the installed sync script.
+
+## 0.12.0
+
+- Recover coordination state from a local journal. Track external attempts and resume
+  interrupted work without silently relaunching pending operations. See [recovery](skills/siesta/references/recovery.md).
+- Refresh the installed sync script. Keep the Git common directory with its journal.
+
 ## 0.11.1
 
 - Pin the integration branch in repository configuration. Require approved criteria and

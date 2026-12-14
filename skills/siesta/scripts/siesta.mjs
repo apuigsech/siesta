@@ -8,6 +8,7 @@ import { assess, horizons } from './evaluate.mjs';
 import { answers, page, snapshot } from './checkpoint.mjs';
 import { payload, slack } from './slack.mjs';
 import { workspace } from './workspace.mjs';
+import { begin, finish, resume } from './resume.mjs';
 import { verify } from './gate.mjs';
 
 export const json = file => JSON.parse(readFileSync(file === '-' ? 0 : file, 'utf8'));
@@ -22,8 +23,16 @@ export function run(root, [command, arg, ...extra]) {
     external = view.external;
     extra.splice(0,2);
   }
-  const change = fn => transact(root, fn);
+  const change = fn => transact(root, fn, command);
   demand(!extra.length, 'Unexpected arguments');
+  if (command === 'begin') return change((p,state)=>begin(p,state,json(arg)));
+  if (command === 'finish') return change((p,state)=>finish(state,json(arg)));
+  if (command === 'resume') {
+    demand(!arg || arg === '--apply','Expected resume [--apply]');
+    if (arg) return change((p,state)=>resume(p,state,external,true));
+    const p = project(root);
+    return resume(p,loadState(p.dir),external);
+  }
   if (command === 'record') return change((p, state) => record(p, state, json(arg)));
   if (command === 'reconcile-cost') return change((p, state) => reconcileCost(p, state, json(arg)));
   if (command === 'claim') return change((p, state) => claim(p, state, arg, external));
@@ -37,6 +46,8 @@ export function run(root, [command, arg, ...extra]) {
   if (command === 'reconcile' && arg === '--apply') return change((p, state) => reconcile(p, state, true));
   if (command === 'release') return change((p, state) => {
     const e = p.byId.get(arg);
+    demand(!state.operations.some(x=>x.epic===arg && (x.status==='pending' || (x.kind==='launch' && x.status==='done'))),
+      'Resolve the outstanding assignment before releasing');
     demand(e && !e.active && !e.branch && !e.worktree && !e.delivery.length && state.claims.some(c => c.id === arg),
       'Only an unstarted reservation may be released');
     state.claims = state.claims.filter(c => c.id !== arg);
@@ -45,6 +56,15 @@ export function run(root, [command, arg, ...extra]) {
   const p = project(root);
   const state = loadState(p.dir);
   switch (command) {
+    case 'attention': {
+      const horizon = arg===undefined ? p.config.checkpoints.horizon_minutes : Number(arg);
+      demand(Number.isSafeInteger(horizon) && horizon>0,'Expected positive horizon in minutes');
+      const items = p.status.checkpoint.available && (p.status.checkpoint.questions.length || p.status.checkpoint.hypotheses.length)
+        ? snapshot(p,horizon).items : [];
+      const plan=schedule(p,state,external);
+      return { horizon, items, askNow:items.filter(i=>i.urgency==='now').map(i=>i.id),
+        meanwhile:plan.candidates, errors:plan.errors };
+    }
     case 'checkpoint': {
       const s = snapshot(p);
       if (arg === 'web') return page(s);
@@ -57,6 +77,7 @@ export function run(root, [command, arg, ...extra]) {
     case 'slack-replies': return slack(snapshot(p), command, json(arg));
     case 'validate': return { errors: validate(p), warnings: p.status.warnings };
     case 'status': return p.status;
+    case 'plan':
     case 'next': return schedule(p, state, external);
     case 'reconcile': return reconcile(p, state);
     case 'costs': return costs(p, state);

@@ -10,6 +10,13 @@ argument-hint: "[roadmap id]"
 
 **Outcome:** the roadmap is `completed`, with the human's yes, or the checkpoint holds what only the human can unblock and nothing else can move. Until then, the session keeps working.
 
+## Recover the coordinator
+
+On startup or after interruption, fetch refs, read `resume` and follow the
+[recovery procedure](../siesta/references/recovery.md). Run `resume --apply` in the coordinator
+checkout. Resolve uncertain operations against the host before resuming the recorded stage.
+Use `begin` and `finish` for external operations on claimed epics. A receipt never gives permission.
+
 ## The log
 
 The project manager's memory is its log: two files in `paths.notes`. What is read at every turn stays short, and what is only looked up is kept apart.
@@ -47,7 +54,9 @@ The second half lets the session stop while it waits for the human.
    - a blocker is resolved: have its author clear `blocked` in the spec and report, then resume the stage it kept;
    - a worker waits for you: answer it;
    - a worker's session ended before its work did: reconcile its assignment and apply the no-progress rule below before resuming it with `siesta-launch-worker`.
-3. **Start new epics.** Reconcile the worker assignments as `siesta-launch-worker` says; specs on integration alone do not show all occupied slots. Run `next`. Among its candidates, start each planned epic and spike of an accepted phase that can start, with `siesta-launch-worker`, while slots are free. A spike whose verdict other epics wait for goes first.
+   Run `attention` to identify time-sensitive decisions and the work that can continue.
+   Pause held assignments at a safe boundary, retain their resources and record the question id.
+3. **Start new epics.** Reconcile the worker assignments as `siesta-launch-worker` says; specs on integration alone do not show all occupied slots. Run `next`. Among its candidates, start each planned epic and spike of an accepted phase that can start, with `siesta-launch-worker`, while slots are free. Follow the ranked order. Recompute after each change and explain critical work held back by cost, dependencies or overlaps.
 4. **Carry what waits for the human** to the checkpoint with `siesta-checkpoint`: the workers' questions, approvals and hypotheses, and your own.
 5. **Close a phase.** When all its epics are completed, verify each of its completion criteria yourself, on the integration branch or in what it deploys.
    - When they hold, record them as checked, and the phase as `completed on YYYY-MM-DD: criteria verified on <branch or environment> at <commit>`, citing the actual verified commit and any external evidence, in a pull request that only records.

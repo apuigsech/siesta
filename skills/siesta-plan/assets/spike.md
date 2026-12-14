@@ -13,6 +13,8 @@ depends_on: []
 external: []
 waits_for: []
 touches: []
+estimate_minutes: null
+estimate_usd: null
 profile: null
 detail: full
 scenarios: []

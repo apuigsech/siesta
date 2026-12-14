@@ -13,7 +13,7 @@ operation that could not complete. An empty queue is a successful query.
 2. Run `siesta reconcile`. Inspect untracked active work, pending launches and stale activity.
    For harnesses without native activity reports, a live worker or its launcher can call `siesta heartbeat ID` once per minute while assigned. After two minutes without renewal, `reconcile` flags the reservation as stale. A stale heartbeat is evidence for investigation only. `reconcile --apply` releases claims only
    for completed or cancelled work on integration. A dead worker resumes its original assignment.
-3. `siesta next` computes a batch in roadmap order, prioritizing prerequisite spikes. Inspect
+3. `siesta next` computes a fresh batch using the [planning rules](#dynamic-planning). Inspect
    `held` and `errors`. Verify prose prerequisites and live sessions before `siesta claim ID`.
    That command rechecks and reserves one candidate, under a single writer lock. After the branch
    and worktree exist, log their identity as usual. Use `siesta release ID` only after confirming
@@ -24,9 +24,35 @@ operation that could not complete. An empty queue is a successful query.
 
 The coordination record is local to one clone and shared by linked worktrees in
 `<git common dir>/siesta/state.json`. Run one coordinator per clone. A concurrent write
-fails with EEXIST. Retry after the writer finishes. After a crash, inspect `writer.lock` and
-confirm the recorded process is gone before manually removing that lock. Never discard a
+fails with EEXIST. Retry after the writer finishes. After a crash, follow [recovery](recovery.md) and run `resume --apply`. Never discard a
 pending launch based on elapsed time. Refresh the snapshot after any change.
+
+## Dynamic planning
+
+`siesta plan` and `siesta next` return the same live calculation. Recompute after each
+completion, blocker, reservation, release or budget update. `claim` uses the same planner
+under the writer lock. No command changes the accepted plan or starts a process.
+
+`execution.scheduling: critical-path` is the default. Over the local unfinished dependency
+graph, each epic ranks by the longest path from it to a leaf, then by distinct descendants,
+then by prerequisite spikes and finally by roadmap order. `roadmap` restores the previous
+spikes-first ordering. Only eligible candidates take capacity. If the highest ranked item
+waits on the human or overlaps another worker, other compatible work can still start.
+
+Optional `estimate_minutes` (positive integer) and `estimate_usd` (nonnegative number)
+come from integration. Revise estimates in the plan, never on a delivery branch.
+When every unfinished item has a duration, `length` is the precedence-only lower bound
+in minutes, assuming the full estimated work remains. Otherwise the unit is epics for
+the entire graph. `criticalPath` gives one longest path. `ranking` shows the remaining
+path length, slack, reach and warnings for planned items. Proposed work can influence
+the forecast but cannot be dispatched. Timing ignores worker contention, external
+dependencies, waiting and review overhead unless included in estimates. It is not an ETA.
+
+For a configured spend cap, compare measured spend plus the unspent part of each
+active and selected estimate, charging shared work once. A candidate with an estimate
+that would exceed the roadmap or epic cap waits in checkpoint mode, or shows a warning
+in warn mode. Unknown estimates preserve the measured-only behavior. Estimates never
+authorize increases or enforce a provider-side spending cap.
 
 ## Capacity
 

@@ -1,3 +1,4 @@
+import { holds } from './attention.mjs';
 import { evaluationErrors } from './evaluate.mjs';
 import { limits } from './metrics.mjs';
 import { demand, git, strings, validate } from './project.mjs';
@@ -30,6 +31,8 @@ export function verify(p, input, state, external = () => false) {
   check(files.length > 0, 'Empty diff');
   const e = p.byId.get(input.epic);
   demand(e && !['completed','cancelled','proposed'].includes(e.status), 'An accepted epic or spike is required');
+  const questions = holds(p).get(e.id);
+  if (questions) errors.push('Open checkpoint '+questions.join(', '));
   const budget = limits(p, state, e);
   if (budget.stop) errors.push(...budget.reasons);
   errors.push(...evaluationErrors(e, input));
@@ -45,6 +48,8 @@ export function verify(p, input, state, external = () => false) {
   for (const key of ['scenarios','external','depends_on','waits_for','touches']) {
     check(JSON.stringify(meta[key] ?? []) === JSON.stringify(original[key] ?? []), key + ' changed. Approve a plan revision first.');
   }
+  for (const key of ['estimate_minutes','estimate_usd'])
+    check((meta[key] ?? null)===(original[key] ?? null), 'Approve estimate changes on integration first: '+key);
   check((meta.detail ?? 'full') === 'full' && (meta.kind ?? 'epic') === e.kind, 'Work type changed');
   check((meta.profile ?? 'default') === (e.profile ?? 'default'), 'Approve a profile change on integration first');
   check(meta.id === e.id && meta.roadmap === e.roadmap && meta.phase === e.phase, 'Epic identity changed');

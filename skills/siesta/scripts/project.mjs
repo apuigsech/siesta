@@ -1,9 +1,9 @@
 // The reader owns configuration layering and Git discovery. Never authorize from display text.
 import { budgetErrors } from './metrics.mjs';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, mkdirSync, openSync, closeSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { recover, commitState } from './journal.mjs';
 import { readProject } from '../../siesta-status/scripts/read-status.mjs';
 
 import { demand, strings } from './checks.mjs';
@@ -36,6 +36,8 @@ export function validate(p, { scope } = {}) {
   for (const key of ['max_running_workers','max_in_review','max_blocked','max_open_epics']) {
     check(c.execution[key] === null || positive(c.execution[key]), 'Invalid execution.' + key);
   }
+  check(['critical-path','roadmap'].includes(c.execution.scheduling),'Invalid execution.scheduling');
+  check(positive(c.checkpoints.horizon_minutes),'Invalid checkpoints.horizon_minutes');
   const a = c.autonomy;
   check(strings(a?.never) && strings(a?.waits_for_human), 'Invalid autonomy action lists');
   const grants = a?.standing_approvals;
@@ -69,6 +71,8 @@ export function validate(p, { scope } = {}) {
       check(!e.blocked && e.criteria?.total && e.criteria.done === e.criteria.total, 'Incomplete delivery ' + e.id);
       continue;
     }
+    check(e.estimateMinutes == null || positive(e.estimateMinutes),'Invalid estimate_minutes for '+e.id);
+    check(e.estimateUsd == null || (Number.isFinite(e.estimateUsd) && e.estimateUsd>=0),'Invalid estimate_usd for '+e.id);
     check(strings(e.scenarios) && new Set(e.scenarios).size === e.scenarios.length, 'Invalid scenarios for ' + e.id);
     check(e.detail === 'full' || (e.detail === 'sketch' && e.status === 'proposed'), 'Refine before accepting ' + e.id);
     check(!slugs.has(e.slug), 'Duplicate live slug ' + e.slug);
@@ -93,30 +97,9 @@ export function validate(p, { scope } = {}) {
   return [...new Set(errors)];
 }
 
-export function loadState(dir) {
-  try {
-    const state = JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8'));
-    demand(state.version === 1 && Array.isArray(state.claims) && Array.isArray(state.events), 'Invalid Siesta state');
-    return state;
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-    return { version: 1, claims: [], events: [], counters: {} };
-  }
-}
+export const loadState = dir => recover(dir).state;
 
-// All linked worktrees use one lock. A dead owner leaves evidence, never automatic reassignment.
-export function transact(root, operation) {
+export function transact(root, operation, action = 'update') {
   const dir = join(git(root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'siesta');
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const lock = join(dir, 'writer.lock');
-  const fd = openSync(lock, 'wx', 0o600);
-  try {
-    writeFileSync(fd, JSON.stringify({ pid: process.pid, since: new Date().toISOString() }));
-    const state = loadState(dir);
-    const result = operation(project(root), state);
-    const tmp = join(dir, randomUUID() + '.tmp');
-    writeFileSync(tmp, JSON.stringify(state) + '\n', { mode: 0o600, flag: 'wx' });
-    renameSync(tmp, join(dir, 'state.json'));
-    return result;
-  } finally { closeSync(fd); unlinkSync(lock); }
+  return commitState(dir, action, state => operation(project(root), state), action === 'resume');
 }

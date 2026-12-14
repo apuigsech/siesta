@@ -100,7 +100,7 @@ export function parseCheckpoint(text) {
     if (seen.has(match[1])) return [];
     seen.add(match[1]);
     const title = clean(match[2].split('**')[0]);
-    const body = source.slice(match.index, matches[i + 1]?.index ?? source.length).split(/^## /m)[0].trim();
+    const body = source.slice(match.index, matches[i + 1]?.index ?? source.length).split(/\n## /)[0].trim();
     return [{ id: match[1], title, detail: body.slice(0, 8000) }];
   });
 }
@@ -417,6 +417,7 @@ export function readProject({ root = process.cwd(), home = homedir(), env = proc
       id: meta.id, title: meta.title || meta.id, roadmap: meta.roadmap, phase: meta.phase, path, profile, profileError: loaded?.error ?? null,
       status: meta.status, statusOnBranch: branchText == null ? null : branchMeta.status,
       blocked: Object.hasOwn(branchMeta, 'blocked') ? branchMeta.blocked : meta.blocked ?? null,
+      estimateMinutes: meta.estimate_minutes ?? null, estimateUsd: meta.estimate_usd ?? null,
       detail: meta.detail ?? 'full', scenarios: meta.scenarios ?? [],
       kind: meta.kind ?? 'epic', slug, touches: meta.touches ?? [], external: meta.external ?? [],
       dependsOn: list(meta.depends_on), waitsFor: list(meta.waits_for), active,

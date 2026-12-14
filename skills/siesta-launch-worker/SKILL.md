@@ -44,6 +44,10 @@ Write `paths.notes/brief-<epic id>.md` in the shape of [assets/brief.md](assets/
 
 ## 4. The session
 
+Journal the launch with `begin` as in [recovery](../siesta/references/recovery.md).
+Only a fresh permit can start a session. Record its identity with `finish` after verification.
+If interrupted, reconcile the original attempt before retrying.
+
 Start it with the harness, model and effort of `roles.spike` for a spike and of `roles.worker` otherwise, read with the item's profile, in the worktree, titled by `naming.session_title`. The prompt only points to the brief and contains no `!`, which some shells expand:
 
 > Use the siesta-work-epic skill: read and carry out the brief in '<brief path>'.

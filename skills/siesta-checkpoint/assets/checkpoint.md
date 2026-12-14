@@ -12,6 +12,9 @@ More: <the note with the full reasoning of its options and its numbers, `<paths.
 Waits for it: <the epic, the pull request or the work that cannot go on without the answer>.
 Meanwhile: <what goes on, or "Nothing">.
 
+<For a genuine blocker, add the single-line metadata from the attention reference immediately
+below its question. Keep the human explanation above.>
+
 ## Hypotheses
 
 **H-1 - <What was assumed.>** <Where, why, and what changes if it is wrong. An answer is needed only to correct it.>
