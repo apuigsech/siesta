@@ -1,6 +1,6 @@
 # <Feature name>: design
 
-<How the feature is built, in two or three sentences, with a link to its feature document.>
+<Link the feature and describe the simplest design that delivers it. If a simpler alternative falls short, say where and why.>
 
 ## Parts it touches
 

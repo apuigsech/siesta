@@ -37,7 +37,13 @@ Findings are numbered `F-<n>` across the whole review, not per round, so that a 
 
 ## What a finding is
 
-A finding is a fault in what the change leaves on the integration branch, or in the plan. It names where it is, what happens (the input, what comes out, what should come out), why it matters, and what a fix must bring.
+A finding is a fault in what the change leaves on the integration branch, or in the plan.
+Name the location, a reachable scenario, the observed or reasoned result, and the requirement
+it violates or the harm it causes. Ask for the smallest correction that restores the guarantee.
+
+- **Defect or material risk.** Show how it can happen and who or what is affected. A credible path to unauthorized access, data loss or another serious failure deserves review even when rare. Static evidence can establish the risk without reproducing harm.
+- **Unnecessary complexity.** Identify the specific maintenance, operational or correctness burden and a simpler alternative that keeps the same guarantees. Check indirect callers, recovery and migration needs first. If an accepted decision requires the complexity, raise the trade-off for the human when new evidence warrants it. Following that decision is not a defect.
+- **Optional improvement or accepted limitation.** Use a note only if useful. Leave pure speculation out. Neither creates work for the author or another round. A real fault still follows the project's severity and closure rules.
 
 A pull request's body does not reach the integration branch. The merge message does, and the lead writes it. So, about the body:
 - **A false claim is a finding,** at its real severity: the body says the code does something it does not, or that something was verified when it was not. So is anything wrong in what it says about security or about what was tested.
@@ -117,11 +123,11 @@ Each finding keeps who found it: the reviewer, its perspective, its effort and t
 ## Author: answer a round
 
 Answer every finding in the response file:
-- **Fixed:** what changed and in which commit, and the test that fails without the fix.
+- **Fixed:** what changed and in which commit. For a behaviour change, name the test that fails without the fix. For a pure simplification, show the burden removed, the callers checked and the evidence that behaviour and guarantees still hold.
 - **Disputed:** why, with evidence the lead can check.
 - **Deferred:** only below the blocking severities, and with where it went.
 
-Reproduce a finding before fixing it. A finding that turns out worse than reported is answered at its real size. A fix that needs a decision or changes scope goes to the human as the `siesta` rules say. Point the lead to the response when it is done.
+Verify the finding before fixing it, using a safe reproduction or direct evidence when reproduction would be unsafe. Correct the actual fault at its real severity. If a smaller fix covers the scenario, demonstrate it. If the proposed change only serves a hypothetical consumer, dispute it with evidence. A fix that needs a decision or changes scope goes to the human as the `siesta` rules say. Point the lead to the response when it is done.
 
 ## Re-checker: check the fixes
 
@@ -138,12 +144,17 @@ Check each fix you are given in a copy of the branch, changing nothing in it:
 | `blocking` | A fix to a finding of a blocking severity |
 | `off` | None |
 
-- **A fix tested by mutation:** undo it in the copy and run the tests. A fix whose test still passes without it is `Partial`. Where a fix to a finding of a blocking severity brings new code, a branch or a rule of its own, break that too, one small change at a time.
-- **Any other fix:** read the test that names its case, and check that it asserts what the finding asked.
+- **A behaviour fix tested by mutation:** undo it in the copy and run the tests. A fix whose test still passes without it is `Partial`. Where a fix to a finding of a blocking severity brings new code, a branch or a rule of its own, break that too, one small change at a time.
+- **A pure simplification:** verify the removal in the diff and run the relevant compatibility checks. If mutation is required, restore the burden and confirm a meaningful check catches it, such as a dependency check. A required mutation without that evidence remains `Partial`. Avoid tests tied to spelling or formatting.
+- **Other behaviour fixes:** read the test that names the case and check that it asserts what the finding asked.
 - **Keep the tests' output out of your context.** Run the mutations through one script that keeps each run's output in a file and prints one line for each mutation: caught or survived. Read a run's output only to explain a survivor.
 
-Report anything new you find as a new finding, with the next free number and its severity.
+Apply the same test to new observations. Give each new finding the next free number and its severity.
 
 ## A plan's review
+
+Before acceptance, challenge work scheduled ahead of its first use. Check whether a
+smaller phase could deliver the same observable result safely. A future possibility
+alone is insufficient grounds for a new criterion, dependency or spike.
 
 The same rounds apply to a roadmap and its epics. Findings point to the passage: the phase, the epic, the criterion. A fix is an edit to the plan, and whoever checks it reads the edited passages. `recheck` has the same levels: in a plan, a fix that changes an epic's scope, its acceptance criteria or what it depends on stands where a change of code does. The panel's size is a number, and there is no mutation check.

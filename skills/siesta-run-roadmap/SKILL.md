@@ -49,6 +49,15 @@ When the harness can keep a session working until a condition holds, give it thi
 
 The second half lets the session stop while it waits for the human.
 
+## Keep the delivery in scope
+
+When a worker or reviewer proposes more work, check the accepted outcome and the
+evidence for the addition. Resolve implementation choices within your authority.
+Keep optional improvements out of the merge conditions and the backlog unless requested.
+If a proposal changes an accepted commitment, take the smallest viable alternative,
+its consequences and your recommendation to the existing checkpoint. Keep the
+current agreement in force until the human changes it. Continue unaffected work.
+
 ## The loop
 
 1. **Read the state.** Fetch `origin`, then read:

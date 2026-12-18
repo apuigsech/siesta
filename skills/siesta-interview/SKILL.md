@@ -14,7 +14,9 @@ The technique comes from Matt Pocock's `grilling` skill: a design tree, asked in
 
 ## The design tree and its frontier
 
-Map the subject as a tree of decisions: each decision branches into the decisions that hang off it. The **frontier** is every decision whose prerequisites are settled, which you can ask now without guessing at an answer you haven't heard.
+Start with who needs to do what and how they will know it worked. Map the decisions needed for that outcome, its safeguards and commitments that cannot wait. The **frontier** is every such decision whose prerequisites are settled.
+
+Recommend the simplest sufficient option first. Explain the limitation the human would accept and what would justify a broader option. Leave hypothetical extensions out of the interview unless they change a decision needed now.
 
 With `interview.questions: rounds`, ask the whole frontier in one message, then wait for the answers. A question that depends on another one still open belongs to a later round. With `one-at-a-time`, ask the frontier's most consequential question alone. Each answer reshapes the tree: recompute the frontier before the next message.
 
@@ -29,7 +31,7 @@ Decisions are the human's. Never answer one yourself, and never record your reco
 ## Answers that need more than a yes
 
 - **Irreversible or lasting cost.** Deleting data, a migration with no way back, a public commitment, a cost that keeps running: ask it as its own question, say plainly that it cannot be undone, and settle it only with an answer to that question. An answer that accepts a round wholesale does not settle it: name it and ask again.
-- **"I don't know", or "we'd have to try it".** Talking will not settle it. Stop asking it, record it as an open question, and propose the spike that would settle it: the question, what to try or measure, and what result would decide it.
+- **"I don't know", or "we'd have to try it".** Record the open question. If the answer changes the current plan or a commitment due now, propose the smallest experiment that can settle it and the result that would decide it.
 - **An answer that contradicts an earlier one.** Point at both and ask which stands.
 
 | What you might think | What holds |

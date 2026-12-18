@@ -18,7 +18,7 @@ argument-hint: "[the roadmap to write or change]"
 | An epic | `paths.epics/{id}/spec.md`, its id from `naming.epic_id` | [assets/epic.md](assets/epic.md) |
 | A spike | The same, with `kind: spike` | [assets/spike.md](assets/spike.md) |
 
-Each epic and spike gets its file when it is first proposed, so that it has one home from proposal to completion. The roadmap lists them; it does not hold them. An epic's plan, the how, is its worker's, beside its spec.
+Create the file when you propose an epic or spike. Later phases can describe outcomes without proposing individual items yet. The roadmap lists the items. The worker plans how to build each epic beside its spec.
 
 ## Statuses
 
@@ -72,15 +72,21 @@ Read the product, the architecture, the features and their designs, the decision
 - `external` names dependencies in other configured repositories, as `alias/epic-id`. Check cycles with `workspace` before acceptance.
 - `touches` names the parts of the architecture an epic changes, so that epics that touch different parts can run at the same time.
 - `feature` names the feature document an epic builds, by the name in `paths.feature`; `null` when it builds none.
-- **A doubt that could change the plan** is a spike: its question, what to try, the result that decides it, and the fallback, which becomes a proposed decision if the result does not come.
+- **A spike** settles an uncertainty that could change the work being decided now. State the question, the smallest useful experiment, the result that decides it and a fallback to propose if the result does not come.
 - **A point only the human can settle** is an open question, listed by its id in the epic's `waits_for`. Write the epic with the open question's proposal, and say in the epic that the answer may change it. `waits_for` holds only open questions' ids; anything else the epic needs from the human goes in its spec's last section.
 - Everything the epic waits for from the human, by the kinds in `autonomy.waits_for_human`, goes in its spec, so the project manager knows before starting it.
 - **A profile** goes in an item's spec when the repository has profiles and the item should not run with the repository's configuration. Show it beside the item in the roadmap's table, and check that its file exists.
 
 ## Progressive planning
 
-Run `horizons` on the existing record. Specify the current phase in full. Sketch next-phase epics
-with `detail: sketch` while still proposed. Leave later outcomes and hypotheses at phase level.
+Run `horizons` on the existing record. Specify the current phase in full. For each proposed
+dependency or criterion, check what the phase could not deliver safely without it. Preserve
+settled requirements. Keep speculative prerequisites out of proposals, including indirect
+ones through shared milestones. An export for one format need not wait for a plug-in system.
+
+Sketch next-phase epics with `detail: sketch` while still proposed. Leave later outcomes
+and hypotheses at phase level. An exclusion needs no follow-up epic. Where useful, say
+what evidence would justify revisiting it. Never downgrade an already accepted item.
 When a phase closes, revisit earlier assumptions and refine the next phase using delivery evidence.
 Re-run the panel and obtain acceptance before starting refined work. Resolve every sketch in the
 phase before acceptance. For held-out acceptance, agree on stable scenario ids before implementation

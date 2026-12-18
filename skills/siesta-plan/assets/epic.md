@@ -27,11 +27,11 @@ feature: null
 
 ## Scope
 
-<What it builds.>
+<What the current outcome needs, including safeguards and any commitments that cannot wait.>
 
 ## Out of scope
 
-<What it leaves to other epics, each named.>
+<What can be left out. Link an existing commitment or name a reason to revisit it only if one exists.>
 
 ## Acceptance criteria
 

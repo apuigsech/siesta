@@ -37,6 +37,12 @@ Read `costs`. Report attention per delivery, decisions, avoidable escalations, d
 autonomous minutes, spend and uncovered measurements. Compare reviewers by unique confirmed
 findings and severity. A missing measurement cannot justify lowering quality requirements.
 
+Use the same records to trace scope changes from the original outcome through review
+and acceptance. Which additions prevented concrete failures? Which served no current
+caller or moved work to an operator? Where did a smaller solution hold up or lead to
+rework or an escaped defect? Cite cases and measured costs where available. Do not
+infer savings from lines removed, fewer findings or the absence of reported incidents.
+
 ## What the reviews cost
 
 The round files and the re-check files record what each reviewer and re-checker cost, and who found each finding, as `siesta-review` says. From them, count for each effort a reviewer or a re-checker ran at:

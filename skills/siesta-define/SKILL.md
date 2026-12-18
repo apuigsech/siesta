@@ -47,13 +47,14 @@ Read the document if it exists, the decisions and open questions it touches, and
 
 ## 2. Interview
 
-Interview the human with `siesta-interview`. The template's sections are the first branches of the design tree. Find the facts yourself; put the decisions to the human.
+Interview the human with `siesta-interview`. Use the template to check coverage. Start with the simplest behaviour that solves the problem. When proposing more, show what the simpler version would fail to do, what it would cost to operate or what would be hard to change later. Find the facts yourself and put the decisions to the human.
 
 ## 3. Write
 
 Write once the human confirms the shared understanding. Their request to write it counts as that confirmation when the interview has already closed.
 
-- Fill every section of the template from the ledger, the decisions and the facts you found in the repository, its documents or its tools. A section nothing settled keeps its heading and links to its open question. A section the human said is empty says "None".
+- Fill the template from the ledger, decisions and verified facts. Mark an inapplicable section as such. Link a genuinely unresolved choice to its open question. A heading alone creates no requirement.
+- State observable behaviour and accepted limits in the feature. Put implementation choices in the design. Keep a possible extension out of the acceptance criteria until it is required.
 - Something you know only from your own knowledge, such as a law that applies, is not yet a fact of this document: put it to the human as a question first, and write it in once they confirm it.
 - State what is, in the present tense. The reasons live in the decisions: link each by its id. Carry numbers, limits and requirements exactly as they were settled. Quote the human only where their exact words are the requirement.
 - Writing often shows a point nobody settled, such as how a goal is counted. When the human is in the conversation, ask it now, in the interview's question format. When they are not, record it as an open question. Leave it unfilled in the document either way.

@@ -22,9 +22,15 @@ When the launcher uses Core heartbeats, renew the assigned epic through `heartbe
 
 Write `plan.md` beside the spec, or check the one there against the repository and rewrite it: the steps, and how each acceptance criterion will be verified. With `status.progress` set to `tasks` or `mixed`, the steps are checkboxes, checked as each is done. The plan is yours. The spec's scope and acceptance criteria are the plan's: changing them is a scope change, which you propose to the project manager.
 
+Use the existing path when it can meet the criteria. Before adding an abstraction, option,
+service or manual step, identify the caller or failure that needs it now, or the cost of
+waiting. If an accepted requirement drives disproportionate work, show the project manager
+the simpler alternative and what would change. Continue independent work within scope.
+
 ## Build
 
-- Write the tests first where the epic has behavior.
+- Write the tests first where the epic has behavior. Check the result the caller observes, including recovery where it matters. A call to a helper alone does not establish that result.
+- Remove what the change supersedes once you have checked its consumers and compatibility obligations. Dispute requests for unnecessary additions with evidence under `siesta-review`.
 - Commit as `naming.commits` says. Sign as `git.signed_commits` says, every commit before it is pushed.
 - Never rewrite commits that are already pushed. Before final validation for a merge, fetch and merge in the current integration branch when it has moved; a routine push does not require that update. Record the validated head and integration commit with the checks in the report.
 - Check a criterion in the spec only once it is verified, and write its evidence in the report at the same time.

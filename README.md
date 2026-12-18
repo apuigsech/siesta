@@ -28,6 +28,13 @@ While you were away, one agent started building the form and another added email
 
 Siesta records your choice and an agent can now connect the form to the Support inbox.
 
+With one inbox, the agent can use the site's existing mail sender. A routing rules editor
+can wait until someone needs to manage several destinations. A retry that sends the same
+message twice is already possible, so the reviewer checks how the form handles it.
+
+Siesta asks whoever proposes more work to explain the current need, the risk it addresses
+or the cost of waiting. Approved requirements and safeguards still apply.
+
 [Walk through the contact form example](docs/contact-form.md)
 
 ## One conversation for several roadmaps
