@@ -2,7 +2,7 @@
   "name": "siesta",
   "hooks": "./adapters/claude/hooks.json",
   "types": "./adapters/claude/types.d.ts",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Run dozens of agent sessions without losing control. Coordinate roadmaps, review changes and make decisions at one checkpoint.",
   "author": {
     "name": "Albert Puigsech Galicia"

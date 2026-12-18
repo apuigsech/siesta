@@ -1,5 +1,15 @@
 # Releases
 
+## 0.17.0
+
+- Start with the simplest solution that meets the agreed outcome. Explain extra work
+  through a current need, material risk or a commitment that would be costly to reverse.
+- Keep speculative work out of plans and reviews. Workers can challenge additions,
+  and reviewers can flag needless complexity while preserving required safeguards.
+- Use existing retrospectives to check what scope changes and simplifications actually did.
+  No new settings, review rounds or state migration. Refresh the installed GitHub sync
+  script with the skills. Only its version changed.
+
 ## 0.16.0
 
 - Generate a private, standalone [Visibility & Control dashboard](skills/siesta/references/dashboard.md)

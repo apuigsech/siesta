@@ -7,7 +7,7 @@
 
 ## F-1 · Holds
 
-- **Evidence:** <what was run or read, and what it showed; for a fix tested by mutation, the test that fails when the fix is undone; for any other, the test that names its case>
+- **Evidence:** <what was checked and what it showed. For a pure simplification, include compatibility evidence. For every required mutation, name the check that failed when the fix was undone.>
 
 ## F-2 · Partial
 

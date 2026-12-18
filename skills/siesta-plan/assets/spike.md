@@ -24,11 +24,11 @@ scenarios: []
 
 ## Question
 
-<The doubt that could change the plan, and its open question when it has one.>
+<Which decision depends on the answer now, and the open question when there is one.>
 
 ## Try
 
-<What to build, run or measure.>
+<The smallest experiment that distinguishes the alternatives.>
 
 ## Decides
 

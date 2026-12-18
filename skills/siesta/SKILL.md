@@ -7,9 +7,25 @@ description: Explains Siesta, a way of working in which agents carry out a whole
 
 Siesta lets agents take a project from a defined roadmap to merged work over long stretches, while the human decides only what is theirs to decide. It works in three phases.
 
-1. **Define.** The human and an agent write the product, the architecture and the decisions in long interview sessions, then a roadmap: phases, small epics with acceptance criteria, and a spike for every doubt that could change the plan. A review panel goes over the plan in rounds until nothing is left open.
+1. **Define.** The human and an agent agree on the product, architecture and decisions. They plan the current outcome in detail, use spikes for uncertainties that could change it and refine later phases as they learn. A panel reviews the plan before acceptance.
 2. **Delegate.** A project-manager session runs the roadmap. It starts one worker session per epic, has a panel review each pull request in rounds, and merges when nothing blocks, as far as the configuration allows.
 3. **Decide.** What only the human can decide waits for them in a checkpoint. A few times a day the human meets the project manager: what shipped, what is in progress, and the open questions, each with a proposal.
+
+## Choose the simplest sufficient solution
+
+Start with the least complex way to deliver the agreed outcome and all its guarantees.
+Whoever proposes extra work, including a reviewer, explains what it buys now:
+
+- a user, operator or system can complete a required task,
+- a credible failure with material consequences is prevented or recoverable, or
+- waiting would make a specific commitment hard or costly to reverse, such as a stored format that would need migration.
+
+Otherwise leave it out. A possible future caller alone does not justify a new interface.
+Consider the cost of operating and testing a solution and any work it shifts to people.
+Use the existing spec, brief or review when a trade-off matters. Routine choices need no new record.
+
+Keep accepted requirements, security boundaries, compatibility, checks and human authority intact.
+If a simpler outcome would change an existing commitment, propose it through the usual decision or scope process.
 
 ## Roles
 

@@ -20,7 +20,7 @@
 
 ## Out of scope
 
-<What the feature deliberately leaves out.>
+<What the feature deliberately leaves out, the limits users will encounter and when those limits would matter.>
 
 ## Open questions
 

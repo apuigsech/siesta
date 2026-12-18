@@ -5,7 +5,7 @@
 ## F-1 · Fixed
 
 - **Changed:** <what changed, and the commit>
-- **Test that fails without it:** <the test's name>
+- **Evidence:** <the test that fails without the fix, or the burden removed and compatibility checks for a pure simplification. Include required mutation results.>
 
 ## F-2 · Disputed
 

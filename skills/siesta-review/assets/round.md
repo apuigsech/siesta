@@ -20,8 +20,8 @@
 
 - **Where:** <file and line, or the plan's passage>
 - **What happens:** <the input, what comes out, what should come out>
-- **Why it matters:** <the criterion, decision or rule it breaks, or the harm>
-- **A fix must bring:** <what the fix must do, and the test that proves it>
+- **Why it matters:** <the broken requirement or concrete harm, who is affected and how the situation can arise>
+- **A fix must bring:** <the required result and how to verify it. For unnecessary complexity, show a simpler alternative with the same guarantees.>
 - **Found by:** <each reviewer that reported it, with its perspective and its effort, such as "R2, security, high">, in round <n>.
 
 ## Notes
